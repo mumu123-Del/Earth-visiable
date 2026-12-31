@@ -159,6 +159,23 @@ export interface GeoField {
   level?: LevelId;
 }
 
+/** ERA5 网格采样结果（与地图完全同源，点击不产生任何网络请求） */
+export interface Era5Spotlight {
+  /** 10 m 风速（m/s） */
+  windSpeed?: number;
+  /** 气象风向（度） */
+  windDirection?: number;
+  /** 当前叠加图层在该点的值 */
+  scalarValue?: number;
+  scalarUnit?: string;
+  scalarLabel?: string;
+  scalarDerived?: string;
+  /** 网格有效时刻 */
+  validTime?: string;
+  /** 是否为 ERA5T 初判数据 */
+  provisional?: boolean;
+}
+
 export interface SpotlightData {
   lon: number;
   lat: number;

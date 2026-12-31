@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { ArrowUpRight, Crosshair, MapPin, X } from 'lucide-react';
 import { nearestCity } from '../data/geo';
 import { formatTemp, formatWind, getOverlayScalar, OVERLAYS } from '../data/layers';
-import type { EarthSettings, EarthState, OverlayId, SpotlightData } from '../types';
+import type { EarthSettings, EarthState, Era5Spotlight, OverlayId, SpotlightData } from '../types';
 
 interface SpotlightPanelProps {
   state: EarthState;
@@ -14,10 +14,12 @@ interface SpotlightPanelProps {
   onSelectOverlay: (overlay: OverlayId, mode?: EarthState['mode']) => void;
   onCycleWindUnit: () => void;
   onCycleTempUnit: () => void;
+  /** ERA5 模式下由已加载网格采样的点位值（与地图同源，零额外请求） */
+  era5?: Era5Spotlight | null;
 }
 
 export function SpotlightPanel({
-  state, settings, data, loading, onSelectPoint, onClose, onSelectOverlay, onCycleWindUnit, onCycleTempUnit,
+  state, settings, data, loading, onSelectPoint, onClose, onSelectOverlay, onCycleWindUnit, onCycleTempUnit, era5,
 }: SpotlightPanelProps) {
   const [editing, setEditing] = useState(false);
   const [lonInput, setLonInput] = useState(state.spotlight?.[0].toFixed(2) ?? '121.47');
@@ -88,7 +90,41 @@ export function SpotlightPanel({
         </div>
       )}
 
-      {!data && !loading && (
+      {era5 && (
+        <div className="spotlight-era5">
+          <div className="spotlight-era5-head">
+            <span className="spotlight-era5-tag">ERA5 网格</span>
+            <span>与地图同源 · 已加载网格直接采样</span>
+          </div>
+          <div className="spotlight-era5-rows">
+            {Number.isFinite(era5.windSpeed) && (
+              <div className="spotlight-era5-row">
+                <span>风 @ 10 m</span>
+                <b>{formatWind(era5.windSpeed as number, settings.windUnit)}</b>
+                <em>{Number.isFinite(era5.windDirection) ? `${Math.round(era5.windDirection as number)}°` : ''}</em>
+              </div>
+            )}
+            {Number.isFinite(era5.scalarValue) && (
+              <div className="spotlight-era5-row">
+                <span>{era5.scalarLabel}</span>
+                <b>
+                  {(era5.scalarValue as number).toFixed(Math.abs(era5.scalarValue as number) >= 100 ? 0 : 1)}
+                  {' '}{era5.scalarUnit}
+                </b>
+                {era5.scalarDerived && <em title={era5.scalarDerived}>推算</em>}
+              </div>
+            )}
+          </div>
+          {(era5.validTime || era5.provisional) && (
+            <div className="spotlight-era5-foot">
+              {era5.validTime && <span>有效时刻 {era5.validTime.slice(0, 16).replace('T', ' ')} UTC</span>}
+              {era5.provisional && <span>ERA5T 初判</span>}
+            </div>
+          )}
+        </div>
+      )}
+
+      {!data && !loading && !era5 && (
         <div className="spotlight-empty">正在获取该坐标的实时数据…</div>
       )}
 

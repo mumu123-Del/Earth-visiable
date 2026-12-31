@@ -12,12 +12,12 @@ import {
   sampleAir, sampleAurora, sampleMarine, sampleWeather,
 } from './services/earthData';
 import { DATA_SOURCES } from './services/provenance';
-import type { AuroraGrid, DataProvenance, EarthSettings, EarthState, FirePoint, GeoField, ModeId, SpotlightData } from './types';
+import type { AuroraGrid, DataProvenance, EarthSettings, EarthState, Era5Spotlight, FirePoint, GeoField, ModeId, SpotlightData } from './types';
 import { formatCoord } from './data/layers';
 import { loadSettings, loadStateFromHash, saveSettings, serializeStateToHash } from './utils/urlState';
 import {
   clampToEra5Range, era5SupportsOverlay, fetchEra5Availability, fetchEra5Scalar,
-  fetchEra5Wind, maxEra5Time,
+  fetchEra5Wind, maxEra5Time, sampleEra5Scalar, sampleEra5Wind,
   type Era5Availability, type Era5ScalarGrid, type Era5WindGrid,
 } from './services/arcoEra5';
 
@@ -308,6 +308,39 @@ export default function App() {
     fetchWildfires().then(setFires).catch(() => showToast('NASA 活跃火点数据暂不可用'));
   }, [state.annotation, fires.length, showToast]);
 
+  // ERA5 模式下，打点面板直接采样已加载的 ERA5 网格：与图面完全一致，且零额外请求
+  const era5Spotlight = useMemo<Era5Spotlight | null>(() => {
+    if (!state.spotlight || settings.windSource !== 'era5') return null;
+    const [lon, lat] = state.spotlight;
+    const out: Era5Spotlight = {};
+
+    if (era5Wind) {
+      const { u, v, speed } = sampleEra5Wind(era5Wind, lon, lat);
+      if (Number.isFinite(speed)) {
+        out.windSpeed = speed;
+        // u 东向、v 北向 → 气象风向（风的来向）
+        out.windDirection = (Math.atan2(-u, -v) * 180 / Math.PI + 360) % 360;
+        out.validTime = era5Wind.validTime;
+        out.provisional = era5Wind.provisional;
+      }
+    }
+
+    if (era5Scalar && era5SupportsOverlay(state.overlay, state.level)) {
+      const value = sampleEra5Scalar(era5Scalar, lon, lat);
+      if (Number.isFinite(value)) {
+        const def = OVERLAYS[state.overlay];
+        out.scalarValue = value;
+        out.scalarUnit = era5Scalar.unit;
+        out.scalarLabel = def?.label ?? state.overlay;
+        out.scalarDerived = era5Scalar.derived;
+        out.validTime = out.validTime ?? era5Scalar.validTime;
+        out.provisional = out.provisional ?? era5Scalar.provisional;
+      }
+    }
+
+    return Object.keys(out).length ? out : null;
+  }, [state.spotlight, settings.windSource, era5Wind, era5Scalar, state.overlay, state.level]);
+
   // Fetch spotlight point data on click
   useEffect(() => {
     if (!state.spotlight) {
@@ -536,6 +569,7 @@ export default function App() {
       {/* Bottom-left stacked spotlight and menu */}
       <div className="left-stack">
         <SpotlightPanel
+          era5={era5Spotlight}
           state={state}
           settings={settings}
           data={spotlightData}
