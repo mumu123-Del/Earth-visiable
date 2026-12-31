@@ -12,3 +12,6 @@ out/
 .env.*.local
 .DS_Store
 .npm/
+
+# 本地 MyRiadic 浏览器集成副本（独立仓库，不属于本仓库）
+/Myriadic/
