@@ -68,6 +68,17 @@ npm run dev
 
 服务启动时通过 `instrumentation.ts` 自动建表并从 NASA NCCS OPeNDAP 增量摄入最近 48 小时与未来 24 小时的 GEOS-FP 数据；AERONET 观测按小时刷新。
 
+## 声明
+
+本项目**仿照 [earth.nullschool.net](https://earth.nullschool.net/zh-cn/) 的界面与交互设计独立实现**，
+并非原站的官方版本或分支，与原站作者 Cameron Beccario / Nullschool Technologies Inc. 没有隶属关系；
+代码独立编写，不含原站源码、素材或数据接口。原站是 MIT 许可的开源项目（© 2014 Cameron Beccario，
+[cambecc/earth](https://github.com/cambecc/earth)），设计启发致谢。
+
+**做这个的原因**：原站服务器在海外，国内访问常有首屏慢、动画卡顿、图层拉不下来。本项目面向国内气象爱好者，
+把整个应用内联成单个 HTML 文件、数据走同源代理直连权威源、部署在 Cloudflare 边缘节点，
+并直接读取 Copernicus ERA5 的 0.25° 原始网格。详见 [`NOTICE.md`](NOTICE.md)。
+
 ## 长期部署
 
 预览端口随沙箱会话消失；要固定网址请见 [`DEPLOY.md`](DEPLOY.md)：推荐把静态页面与 `/arco` 代理

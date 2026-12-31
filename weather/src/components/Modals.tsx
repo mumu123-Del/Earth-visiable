@@ -193,6 +193,25 @@ export function AboutModal({ onClose }: { onClose: () => void }) {
           <button className="modal-close" onClick={onClose} title="关闭"><X size={16} /></button>
         </div>
         <p className="about-lead">在交互式动态地球上探索由全球数值预报模式、海洋模型和卫星观测生成的风场、气温、湿度、降水、海温、海浪、洋流、大气化学污染物、沙尘、极光、珊瑚白化风险及活跃火点。</p>
+        <div className="about-notice">
+          <h3>声明</h3>
+          <p>
+            本项目（Earth-visiable）<b>仿照 <a href="https://earth.nullschool.net/zh-cn/" target="_blank" rel="noreferrer">earth.nullschool.net</a>
+            （作者 Cameron Beccario / Nullschool Technologies Inc.）的界面与交互设计</b>独立实现，
+            并非原站的官方版本、分支或镜像，与原站作者及公司<b>没有隶属或合作关系</b>；
+            代码为独立编写，<b>不包含原站源码、素材或数据接口</b>。
+          </p>
+          <p>
+            <b>为什么做这个：</b>原站服务器位于海外，国内访问时常出现首屏加载慢、流场动画卡顿、图层拉不下来。
+            本项目<b>面向国内气象爱好者</b>做了针对性优化——数据走同源代理直连权威源、
+            整个应用内联为单个 HTML 文件（2.45 MB，无外部 CDN 依赖）、部署在 Cloudflare 边缘节点，
+            并支持直接读取 Copernicus ERA5 的 0.25° 原始网格。
+          </p>
+          <p>
+            原站是 <b>MIT 许可</b>的开源项目（© 2014 Cameron Beccario，仓库 <code>cambecc/earth</code>），
+            其设计思路对可视化社区贡献巨大，在此致谢。若你是原站作者并认为本项目有不妥之处，欢迎联系调整。
+          </p>
+        </div>
         <div className="about-grid">
           <div>
             <h3>数据来源</h3>
@@ -225,7 +244,7 @@ export function AboutModal({ onClose }: { onClose: () => void }) {
         </div>
         <div className="about-disclaimer">
           <p><b>数据质量承诺：</b>全部图层直接取自上述权威数值模式与卫星观测，<b>不使用合成场、气候态或低分辨率种子快照替代</b>；上游失败时界面明确报错并支持重试。所有分块请求必须成功且通过物理量范围校验，缺测格点保持透明而不做空间伪造填充。受公共接口请求体积限制，实际网格分辨率约为 5°–10°（高清模式 5°），低于原站原生 GRIB/NetCDF；湿球温度、风功率密度、珊瑚热应激等派生量由核心变量按物理公式计算。</p>
-          <p>数据遵循各上游许可（Open-Meteo CC BY 4.0、NOAA / NASA 开放数据），仅供科研、教学与可视化参考，不可替代官方气象预警或航海决策。原站由 Cameron Beccario / Nullschool Technologies Inc. 创建。</p>
+          <p>数据遵循各上游许可（Open-Meteo CC BY 4.0、NOAA / NASA 开放数据），仅供科研、教学与可视化参考，不可替代官方气象预警或航海决策。界面仿照 earth.nullschool.net（原作 Cameron Beccario / Nullschool Technologies Inc.，MIT 许可），本项目为独立实现、非官方版本。</p>
         </div>
         <div className="modal-actions">
           <a className="footer-btn" href="https://earth.nullschool.net/zh-cn/" target="_blank" rel="noreferrer">访问原站 ↗</a>

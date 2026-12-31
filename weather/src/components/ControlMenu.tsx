@@ -271,6 +271,9 @@ export function ControlMenu({
             <button className="footer-btn" onClick={onOpenAbout} title="数据来源与说明"><span>关于</span></button>
           </div>
           <div className="menu-footer-meta">
+            <span className="menu-origin-note" title="本项目仿照 earth.nullschool.net 的界面设计独立实现，非官方版本；针对国内网络访问做了优化">
+              仿 earth.nullschool.net · 国内加速版
+            </span>
             {progress.status && <span className="menu-load-status" title={progress.status}>{progress.status}</span>}
             <button className="footer-close" onClick={() => onPatch({ menuOpen: false })} title="收起面板"><X size={14} /></button>
           </div>
