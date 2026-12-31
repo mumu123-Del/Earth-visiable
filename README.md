@@ -77,9 +77,10 @@ npm run dev
 代码独立编写，不含原站源码、素材或数据接口。原站是 MIT 许可的开源项目（© 2014 Cameron Beccario，
 [cambecc/earth](https://github.com/cambecc/earth)），设计启发致谢。
 
-**做这个的原因**：原站服务器在海外，国内访问常有首屏慢、动画卡顿、图层拉不下来。本项目面向国内气象爱好者，
-把整个应用内联成单个 HTML 文件、数据走同源代理直连权威源、部署在 Cloudflare 边缘节点，
-并直接读取 Copernicus ERA5 的 0.25° 原始网格。详见 [`NOTICE.md`](NOTICE.md)。
+**做这个的原因**：原站服务器在海外，国内访问常有首屏慢、动画卡顿、图层拉不下来。本项目把整个应用内联成
+单个 HTML 文件、数据走同源代理直连权威源，并直接读取 Copernicus ERA5 的 0.25° 原始网格。
+**注意**：站点部署在 Cloudflare 免费版（*.workers.dev），作者无法从中国大陆实测，该域名在大陆部分运营商
+可能不可达，请先自测；详见 [`NOTICE.md`](NOTICE.md)。
 
 ## 长期部署
 

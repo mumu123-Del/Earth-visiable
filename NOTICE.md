@@ -23,7 +23,27 @@
 | 整个应用内联为单个 HTML 文件（2.45 MB，JS/CSS/WASM 全内联） | 一次请求拿到全部代码，无外部 CDN 依赖，不受第三方域名被墙/限速影响 |
 | 数据同源代理（Cloudflare Worker 的 `/arco` 路由） | 绕开 ARCO 存储桶无 CORS 头的限制，边缘节点就近回源 |
 | 直接读取 Copernicus ERA5 的 0.25° 原始网格（ARCO Zarr + Blosc） | 风场与 10 个标量图层都是模式原生分辨率，不经二次降采样 |
-| 部署在 Cloudflare 边缘节点 | 国内多数地区可直连，无需额外代理 |
+| 部署在 Cloudflare 边缘节点 | 全球访问快；**中国大陆连通性未经验证**，部分地区/运营商可能不可达，见下方说明 |
+
+## 关于中国大陆的连通性（如实说明）
+
+本项目部署在 Cloudflare 免费版（`*.workers.dev` 域）。**作者无法从中国大陆实测**，
+已知事实是：`*.workers.dev` 在大陆部分运营商/地区存在被干扰或不可达的情况，Cloudflare
+免费版也不走大陆境内节点（Cloudflare 中国网络需企业版 + 备案）。
+
+也就是说，**「国内可直连」不成立，需要你自己实测**：
+
+```bash
+curl -o /dev/null -w "HTTP %{http_code} 耗时 %{time_total}s\n" \
+  https://earth-visiable.ssauweatherforecaster2013.workers.dev/health
+```
+
+若不通，可选做法：
+
+1. **绑定自定义域名**（Cloudflare 免费版 + 自己的域名，通常比 `*.workers.dev` 稳一些，但仍非境内节点）
+2. **备案域名 + 国内静态托管/CDN**（阿里云 OSS、腾讯云 COS、华为云 OBS）：页面最稳；
+   `/arco` 代理用同域的函数计算（FC/SCF）转发到本 Worker，再由 Worker 回源 Google 存储
+3. 浏览器直连的三个 Open-Meteo 接口在大陆可用性尚可但有限速，必要时同样加一层同域代理
 
 ## 数据许可
 
