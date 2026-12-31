@@ -47,3 +47,9 @@ npm run dev
 
 - `weather`：`npx tsc --noEmit` 与 `npm run build` 通过。
 - `aerosol`：`npm run build`（含 Next.js TypeScript 检查）通过。
+
+## 桌面浏览器集成（可选）
+
+`integrations/myriadic/` 保存了把 `weather/` 打包进 [MyRiadic](https://github.com/XDEDMsxy/Myriadic) 浏览器
+（Qt WebEngine，V0.2）的完整改动：补丁可直接 `git am`，集成后可设为新标签页或用 `Ctrl+Shift+E` 打开。
+详见 [`integrations/myriadic/MYRIADIC_EARTH_INTEGRATION.md`](integrations/myriadic/MYRIADIC_EARTH_INTEGRATION.md)。
