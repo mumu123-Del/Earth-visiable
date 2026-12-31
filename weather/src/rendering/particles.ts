@@ -29,6 +29,14 @@ export const PARTICLE_COLORS: Record<AnimationId, string[]> = {
   primary_waves: ['#488eef', '#6ec5f2', '#8fe9d8', '#c7f07c', '#f5e457', '#ffad42', '#ff6d55', '#e578ff', '#ffffff'],
 };
 
+function normalizeLon(lon: number): number {
+  return ((lon + 540) % 360) - 180;
+}
+
+function clampLat(lat: number): number {
+  return Math.max(-85, Math.min(85, lat));
+}
+
 export class ParticleEngine {
   private particles: Particle[] = [];
   private canvas: HTMLCanvasElement;
@@ -152,23 +160,15 @@ export class ParticleEngine {
       }
       const prevLon = p.lon;
       const prevLat = p.lat;
-      const v1 = ctxInfo.getVector(prevLon, prevLat, ctxInfo.animation, ctxInfo.level);
-      if (playing) {
-        const midLon = prevLon + (v1.u * stepBase * speedScale) / Math.max(0.28, Math.cos(prevLat * Math.PI / 180)) * 0.5;
-        const midLat = Math.max(-85, Math.min(85, prevLat + v1.v * stepBase * speedScale * 0.5));
-        const v2 = ctxInfo.getVector(midLon, midLat, ctxInfo.animation, ctxInfo.level);
-        p.lon += (v2.u * stepBase * speedScale) / Math.max(0.28, Math.cos(prevLat * Math.PI / 180));
-        p.lat = Math.max(-85, Math.min(85, prevLat + v2.v * stepBase * speedScale));
-        p.lon = ((p.lon + 540) % 360) - 180;
-        p.age += speedScale * (waveMode ? 1.45 : 1);
-      }
-      if (p.age > p.maxAge || !isVisible(p.lon, p.lat, ctxInfo.globe ? 'orthographic' : 'equirectangular', ctxInfo.center)) {
+      const start = ctxInfo.projection([prevLon, prevLat]);
+      if (!start) {
         this.particles[i] = this.respawnVisible(ctxInfo);
         continue;
       }
-      const start = ctxInfo.projection([prevLon, prevLat]);
-      if (!start) continue;
-      let end: [number, number] | null = null;
+      const v1 = ctxInfo.getVector(prevLon, prevLat, ctxInfo.animation, ctxInfo.level);
+
+      if (waveMode && playing) p.age += speedScale * 1.45;
+
       if (waveMode) {
         const waveScalar = ctxInfo.getVector(p.lon, p.lat, 'primary_waves', ctxInfo.level).scalar;
         const rad = (waveScalar * 33) * Math.PI / 180;
@@ -183,22 +183,65 @@ export class ParticleEngine {
         const path = buckets[Math.min(buckets.length - 1, ctxInfo.getColorBucket(v1.scalar, ctxInfo.animation))];
         path.moveTo(start[0] - dx * len + nx * wiggle, start[1] - dy * len + ny * wiggle);
         path.quadraticCurveTo(start[0] - nx * wiggle, start[1] - ny * wiggle, start[0] + dx * len, start[1] + dy * len);
+        if (p.age > p.maxAge || !isVisible(p.lon, p.lat, ctxInfo.globe ? 'orthographic' : 'equirectangular', ctxInfo.center)) {
+          this.particles[i] = this.respawnVisible(ctxInfo);
+        }
         continue;
-      } else {
-        end = ctxInfo.projection([p.lon, p.lat]);
       }
-      if (!end) continue;
-      const dx = end[0] - start[0];
-      const dy = end[1] - start[1];
-      const distSq = dx * dx + dy * dy;
-      if (distSq < 0.01 || distSq > 1200) continue;
-      const life = Math.sin((p.age / p.maxAge) * Math.PI);
-      if (life < 0.08) continue;
-      const bucket = Math.min(buckets.length - 1, ctxInfo.getColorBucket(v1.scalar, ctxInfo.animation));
-      const path = buckets[bucket];
-      path.moveTo(start[0], start[1]);
-      path.lineTo(end[0], end[1]);
-      counts[bucket]++;
+
+      if (playing) {
+        // 每一帧的位移拆成 3–4 个 RK2 子步，逐段连线，
+        // 轨迹因此沿流线弯曲；单步直连会退化成一条直线。
+        const substeps = currentMode ? 3 : 4;
+        const seg = (stepBase * speedScale) / substeps;
+        const bucket = Math.min(buckets.length - 1, ctxInfo.getColorBucket(v1.scalar, ctxInfo.animation));
+        const life = Math.sin((p.age / p.maxAge) * Math.PI);
+        const drawTrail = life >= 0.08;
+        const path = buckets[bucket];
+
+        let curLon = prevLon;
+        let curLat = prevLat;
+        let prevPt: [number, number] | null = start;
+
+        for (let step = 0; step < substeps; step++) {
+          const a = ctxInfo.getVector(curLon, curLat, ctxInfo.animation, ctxInfo.level);
+          const cosA = Math.max(0.28, Math.cos(curLat * Math.PI / 180));
+          const midLon = normalizeLon(curLon + (a.u * seg) / cosA * 0.5);
+          const midLat = clampLat(curLat + a.v * seg * 0.5);
+          const b = ctxInfo.getVector(midLon, midLat, ctxInfo.animation, ctxInfo.level);
+          const cosB = Math.max(0.28, Math.cos(midLat * Math.PI / 180));
+          const nextLon = normalizeLon(curLon + (b.u * seg) / cosB);
+          const nextLat = clampLat(curLat + b.v * seg);
+          const pt = ctxInfo.projection([nextLon, nextLat]);
+          curLon = nextLon;
+          curLat = nextLat;
+
+          if (!pt) {
+            prevPt = null;
+            continue;
+          }
+          if (prevPt && drawTrail) {
+            const dx = pt[0] - prevPt[0];
+            const dy = pt[1] - prevPt[1];
+            const distSq = dx * dx + dy * dy;
+            // 0.01 以下太短看不见；1200 以上是跨经线/背面的投影跳变
+            if (distSq > 0.01 && distSq < 1200) {
+              path.moveTo(prevPt[0], prevPt[1]);
+              path.lineTo(pt[0], pt[1]);
+              counts[bucket]++;
+            }
+          }
+          prevPt = pt;
+        }
+
+        p.lon = curLon;
+        p.lat = curLat;
+        p.age += speedScale;
+      }
+
+      if (p.age > p.maxAge || !isVisible(p.lon, p.lat, ctxInfo.globe ? 'orthographic' : 'equirectangular', ctxInfo.center)) {
+        this.particles[i] = this.respawnVisible(ctxInfo);
+      }
     }
 
     c.save();

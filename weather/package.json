@@ -14,7 +14,8 @@
     "verify:era5:layers": "node scripts/verify-era5-layers.mjs",
     "verify:era5:scalars": "node scripts/verify-era5-scalars.mjs",
     "deploy": "wrangler deploy",
-    "deploy:dev": "wrangler dev"
+    "deploy:dev": "wrangler dev",
+    "verify:sampler": "node scripts/verify-sampler.mjs"
   },
   "dependencies": {
     "clsx": "2.1.1",

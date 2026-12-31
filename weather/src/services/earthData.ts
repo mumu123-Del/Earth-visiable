@@ -588,31 +588,202 @@ export function sampleAurora(aurora: AuroraGrid | null, lon: number, lat: number
   return aurora.values[y * 360 + x] / 100;
 }
 
-export function sampleVector(field: GeoField | null, lon: number, lat: number, animation: 'wind' | 'currents' | 'primary_waves', level: LevelId): { u: number; v: number; scalar: number } {
-  if (animation === 'currents') {
-    const m = sampleMarine(field, lon, lat);
-    if (m && Number.isFinite(m.currentSpeed) && Number.isFinite(m.currentDirection)) {
-      const rad = m.currentDirection * Math.PI / 180;
-      return { u: m.currentSpeed * Math.sin(rad), v: m.currentSpeed * Math.cos(rad), scalar: m.currentSpeed };
-    }
-    return { u: 0, v: 0, scalar: 0 };
+/**
+ * 双线性插值权重
+ * ------------
+ * 之前流场用最近邻（nearestIndex）取速度，一个格点内速度恒定，
+ * 粒子就走出笔直的折线——这正是「流场是直线」的根源。这里给出四个角的权重。
+ */
+const CORNER_IDX = new Int32Array(4);
+const CORNER_W = new Float64Array(4);
+
+/** 二分查找：返回 [i0, i1, f]，数组可升可降；不分配任何对象 */
+function bracketInto(arr: number[], target: number, out: Float64Array, o: number): void {
+  const n = arr.length;
+  const asc = arr[n - 1] >= arr[0];
+  const v = asc ? target : -target;
+  const first = asc ? arr[0] : -arr[0];
+  const last = asc ? arr[n - 1] : -arr[n - 1];
+  if (v <= Math.min(first, last)) { out[o] = 0; out[o + 1] = 0; out[o + 2] = 0; return; }
+  if (v >= Math.max(first, last)) { out[o] = n - 1; out[o + 1] = n - 1; out[o + 2] = 0; return; }
+  let lo = 0;
+  let hi = n - 1;
+  while (hi - lo > 1) {
+    const mid = (lo + hi) >> 1;
+    if ((asc ? arr[mid] : -arr[mid]) <= v) lo = mid;
+    else hi = mid;
   }
-  if (animation === 'primary_waves') {
-    const m = sampleMarine(field, lon, lat);
-    if (m && Number.isFinite(m.waveDirection) && Number.isFinite(m.wavePeriod)) {
-      const rad = (m.waveDirection + 180) * Math.PI / 180;
-      const speed = Math.max(0.35, m.wavePeriod / 11);
-      return { u: speed * Math.sin(rad), v: speed * Math.cos(rad), scalar: m.wavePeriod };
-    }
-    return { u: 0, v: 0, scalar: 0 };
+  const t0 = asc ? arr[lo] : -arr[lo];
+  const t1 = asc ? arr[hi] : -arr[hi];
+  const f = t1 === t0 ? 0 : (v - t0) / (t1 - t0);
+  out[o] = lo;
+  out[o + 1] = hi;
+  out[o + 2] = Math.max(0, Math.min(1, f));
+}
+
+const BR = new Float64Array(3);
+const BC = new Float64Array(3);
+
+/** 计算四个角点的 (索引, 权重)，写入模块级缓冲；返回角点数量。零分配。 */
+function fillCorners(lats: number[], lons: number[], lon: number, lat: number): number {
+  const nLon = lons.length;
+  if (lats.length < 2 || nLon < 2) {
+    CORNER_IDX[0] = 0;
+    CORNER_W[0] = 1;
+    return 1;
   }
-  const w = sampleWeather(field, lon, lat);
-  if (w && Number.isFinite(w.windSpeed) && Number.isFinite(w.windDirection)) {
+  const wrapLon = ((lon + 180) % 360 + 360) % 360 - 180;
+  bracketInto(lats, lat, BR, 0);
+  bracketInto(lons, wrapLon, BC, 0);
+  const r0 = BR[0] | 0;
+  const r1 = BR[1] | 0;
+  const fy = BR[2];
+  const c0 = BC[0] | 0;
+  const c1 = BC[1] | 0;
+  const fx = BC[2];
+
+  if (r0 === r1 && c0 === c1) {
+    CORNER_IDX[0] = r0 * nLon + c0;
+    CORNER_W[0] = 1;
+    return 1;
+  }
+  if (r0 === r1) {
+    CORNER_IDX[0] = r0 * nLon + c0;
+    CORNER_W[0] = 1 - fx;
+    CORNER_IDX[1] = r0 * nLon + c1;
+    CORNER_W[1] = fx;
+    return 2;
+  }
+  if (c0 === c1) {
+    CORNER_IDX[0] = r0 * nLon + c0;
+    CORNER_W[0] = 1 - fy;
+    CORNER_IDX[1] = r1 * nLon + c0;
+    CORNER_W[1] = fy;
+    return 2;
+  }
+  CORNER_IDX[0] = r0 * nLon + c0;
+  CORNER_W[0] = (1 - fx) * (1 - fy);
+  CORNER_IDX[1] = r0 * nLon + c1;
+  CORNER_W[1] = fx * (1 - fy);
+  CORNER_IDX[2] = r1 * nLon + c0;
+  CORNER_W[2] = (1 - fx) * fy;
+  CORNER_IDX[3] = r1 * nLon + c1;
+  CORNER_W[3] = fx * fy;
+  return 4;
+}
+
+/** 单个格点分量，写入模块级缓冲（避免每次采样都分配对象） */
+const COMP = { u: 0, v: 0, scalar: 0, ok: false };
+
+function componentsInto(
+  point: WeatherPoint | MarinePoint | undefined,
+  animation: 'wind' | 'currents' | 'primary_waves',
+  level: LevelId,
+): boolean {
+  COMP.ok = false;
+  if (!point) return false;
+  if (animation === 'wind') {
+    const w = point as WeatherPoint;
     const speed = level === 'surface' ? w.windSpeed : (w.levelWindSpeed ?? w.windSpeed);
     const dir = level === 'surface' ? w.windDirection : (w.levelWindDirection ?? w.windDirection);
-    if (!Number.isFinite(speed) || !Number.isFinite(dir)) return { u: 0, v: 0, scalar: 0 };
+    if (!Number.isFinite(speed) || !Number.isFinite(dir)) return false;
     const rad = dir * Math.PI / 180;
-    return { u: -speed * Math.sin(rad), v: -speed * Math.cos(rad), scalar: speed };
+    COMP.u = -speed * Math.sin(rad);
+    COMP.v = -speed * Math.cos(rad);
+    COMP.scalar = speed;
+    COMP.ok = true;
+    return true;
   }
-  return { u: 0, v: 0, scalar: 0 };
+  const m = point as MarinePoint;
+  if (animation === 'currents') {
+    if (!Number.isFinite(m.currentSpeed) || !Number.isFinite(m.currentDirection)) return false;
+    const rad = m.currentDirection * Math.PI / 180;
+    COMP.u = m.currentSpeed * Math.sin(rad);
+    COMP.v = m.currentSpeed * Math.cos(rad);
+    COMP.scalar = m.currentSpeed;
+    COMP.ok = true;
+    return true;
+  }
+  if (!Number.isFinite(m.waveDirection) || !Number.isFinite(m.wavePeriod)) return false;
+  const rad = (m.waveDirection + 180) * Math.PI / 180;
+  const speed = Math.max(0.35, m.wavePeriod / 11);
+  COMP.u = speed * Math.sin(rad);
+  COMP.v = speed * Math.cos(rad);
+  COMP.scalar = m.wavePeriod;
+  COMP.ok = true;
+  return true;
+}
+
+/**
+ * 分量缓存：每个网格只把「风速风向/流向」换算成 u/v 一次。
+ * 之前每次采样都要对 4 个角点做 sin/cos，粒子每帧上万次采样，
+ * 光三角函数就把帧率拖掉一大半。
+ */
+interface ComponentCache {
+  u: Float32Array;
+  v: Float32Array;
+  scalar: Float32Array;
+  ready: Uint8Array;
+}
+
+const componentCache = new WeakMap<GeoField, Map<string, ComponentCache>>();
+
+function getComponents(
+  field: GeoField,
+  animation: 'wind' | 'currents' | 'primary_waves',
+  level: LevelId,
+): ComponentCache {
+  let perField = componentCache.get(field);
+  if (!perField) {
+    perField = new Map();
+    componentCache.set(field, perField);
+  }
+  const key = `${animation}:${animation === 'wind' ? level : ''}`;
+  const hit = perField.get(key);
+  if (hit) return hit;
+
+  const points = animation === 'wind' ? field.weather : field.marine;
+  const n = points?.length ?? 0;
+  const cache: ComponentCache = {
+    u: new Float32Array(n),
+    v: new Float32Array(n),
+    scalar: new Float32Array(n),
+    ready: new Uint8Array(n),
+  };
+  for (let i = 0; i < n; i++) {
+    if (!componentsInto(points![i], animation, level)) continue;
+    cache.u[i] = COMP.u;
+    cache.v[i] = COMP.v;
+    cache.scalar[i] = COMP.scalar;
+    cache.ready[i] = 1;
+  }
+  perField.set(key, cache);
+  return cache;
+}
+
+/**
+ * 双线性采样流场向量：对 u/v 分量插值（绝不直接插值风向角度，
+ * 否则 0°/360° 交界处会转向错误）。缺测角点按剩余权重归一化。
+ */
+export function sampleVector(field: GeoField | null, lon: number, lat: number, animation: 'wind' | 'currents' | 'primary_waves', level: LevelId): { u: number; v: number; scalar: number } {
+  const points = animation === 'wind' ? field?.weather : field?.marine;
+  if (!field || !points || !field.lats.length || !field.lons.length) return { u: 0, v: 0, scalar: 0 };
+
+  const comp = getComponents(field, animation, level);
+  const n = fillCorners(field.lats, field.lons, lon, lat);
+  let su = 0;
+  let sv = 0;
+  let ss = 0;
+  let sw = 0;
+  for (let i = 0; i < n; i++) {
+    const idx = CORNER_IDX[i];
+    if (comp.ready[idx] !== 1) continue;
+    const w = CORNER_W[i];
+    su += comp.u[idx] * w;
+    sv += comp.v[idx] * w;
+    ss += comp.scalar[idx] * w;
+    sw += w;
+  }
+  if (sw <= 1e-6) return { u: 0, v: 0, scalar: 0 };
+  return { u: su / sw, v: sv / sw, scalar: ss / sw };
 }
