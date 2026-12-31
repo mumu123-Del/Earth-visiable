@@ -187,9 +187,9 @@ export function SettingsModal({ settings, state, onUpdateSettings, onUpdateState
 export function AboutModal({ onClose }: { onClose: () => void }) {
   return (
     <div className="modal-backdrop" onMouseDown={e => { if (e.target === e.currentTarget) onClose(); }}>
-      <div className="modal-card modal-about card" role="dialog" aria-modal="true" aria-label="关于 earth">
+      <div className="modal-card modal-about card" role="dialog" aria-modal="true" aria-label="关于 Earth-visiable">
         <div className="modal-header">
-          <h2>关于 earth <span className="modal-subtitle">全球风、气象、海洋与大气成分可视化</span></h2>
+          <h2>关于 Earth-visiable <span className="modal-subtitle">全球风、气象、海洋与大气成分可视化</span></h2>
           <button className="modal-close" onClick={onClose} title="关闭"><X size={16} /></button>
         </div>
         <p className="about-lead">在交互式动态地球上探索由全球数值预报模式、海洋模型和卫星观测生成的风场、气温、湿度、降水、海温、海浪、洋流、大气化学污染物、沙尘、极光、珊瑚白化风险及活跃火点。</p>

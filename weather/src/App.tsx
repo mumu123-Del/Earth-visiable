@@ -386,7 +386,7 @@ export default function App() {
     }
     const link = document.createElement('a');
     link.href = dataUrl;
-    link.download = `earth-${state.mode}-${Date.now()}.png`;
+    link.download = `earth-visiable-${state.mode}-${Date.now()}.png`;
     link.click();
     showToast('已保存当前地球快照 PNG');
   }, [state.mode, showToast]);
@@ -560,7 +560,7 @@ export default function App() {
 
         <div className="earth-bar">
           <button className="earth-toggle" onClick={() => patchState({ menuOpen: !state.menuOpen })} aria-expanded={state.menuOpen} aria-label="显示或隐藏控制菜单">
-            <span>earth</span>
+            <span>Earth-visiable</span>
             <span className="menu-bars"><i /><i /><i /></span>
           </button>
           {(progress.value < 1 || progress.status) && (

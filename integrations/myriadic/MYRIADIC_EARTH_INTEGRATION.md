@@ -45,7 +45,7 @@
 | 检查项 | 结果 |
 | --- | --- |
 | 内置资源存在 | ✅ 1,791 KB |
-| `load_earth()` 后 URL | ✅ `file://…/earth-visiable.html`，标题 `earth :: 风、气象、海洋状况的全球地图` |
+| `load_earth()` 后 URL | ✅ `file://…/earth-visiable.html`，标题 `Earth-visiable :: 全球风、气象与大气实况` |
 | 页面渲染 | ✅ 2 个 canvas，正文含「风云卫星云图 / 风速」等图层控件 |
 | `file://` 下远程数据 | ✅ `fetch` Open-Meteo 返回 200（台中 16.5 °C） |
 | `file://` 下 CORS 图像源 | ✅ NSMC FY-4B XML 返回 200（55,028 字节） |
