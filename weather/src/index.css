@@ -305,3 +305,37 @@ a:hover { color: #fff; }
   text-overflow: ellipsis;
   max-width: 170px;
 }
+
+/* ERA5 可用范围（日期行下方的常驻说明） */
+.era5-range-row {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  margin: -1px 0 4px 0;
+  padding: 0 2px 4px 0;
+  font-size: 10.5px;
+  color: #6f8397;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.era5-range-label { color: #55697d; letter-spacing: .04em; }
+.era5-range-value { color: #93a8bd; font-variant-numeric: tabular-nums; }
+.era5-range-note { color: #5d7186; overflow: hidden; text-overflow: ellipsis; }
+.era5-range-row.active .era5-range-value { color: #7fd8f5; }
+.era5-range-row.active .era5-range-label { color: #4f9dbb; }
+
+/* 日期面板里的 ERA5 范围块 */
+.date-era5-range {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin: 0 0 11px;
+  padding: 8px 11px;
+  border-radius: 5px;
+  background: rgba(0, 26, 42, .6);
+  border-left: 2px solid #2bd8d4;
+  font-size: 11px;
+  color: #8fa6ba;
+}
+.date-era5-range b { color: #d8e6f2; font-weight: 600; font-variant-numeric: tabular-nums; }
+.date-era5-range em { font-style: normal; font-size: 10px; color: #66798c; }

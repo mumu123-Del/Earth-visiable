@@ -36,6 +36,16 @@ export default function App() {
   const [era5Scalar, setEra5Scalar] = useState<Era5ScalarGrid | null>(null);
   const [era5ScalarStatus, setEra5ScalarStatus] = useState<string>('');
   const [era5Status, setEra5Status] = useState<string>('');
+  const [era5Avail, setEra5Avail] = useState<Era5Availability | null>(null);
+
+  // 启动时读取一次 ARCO 元数据：日期面板与「来源」行都要显示 ERA5 起止范围
+  useEffect(() => {
+    const controller = new AbortController();
+    fetchEra5Availability(controller.signal)
+      .then(setEra5Avail)
+      .catch(() => { /* 元数据读不到时面板回落到 1940-01-01 常量 */ });
+    return () => controller.abort();
+  }, []);
   const [fires, setFires] = useState<FirePoint[]>([]);
   const [spotlightData, setSpotlightData] = useState<SpotlightData | null>(null);
   const [spotlightLoading, setSpotlightLoading] = useState(false);
@@ -537,6 +547,7 @@ export default function App() {
 
         {state.menuOpen && (
           <ControlMenu
+            era5Avail={era5Avail}
             state={state}
             settings={settings}
             progress={progress}
@@ -601,7 +612,7 @@ export default function App() {
       )}
 
       {/* Modals */}
-      {modal === 'date' && <DateChooserModal state={state} onSelectDate={iso => patchState({ isNow: false, timestamp: iso })} onClose={() => setModal(null)} />}
+      {modal === 'date' && <DateChooserModal state={state} era5Avail={era5Avail} onSelectDate={iso => patchState({ isNow: false, timestamp: iso })} onClose={() => setModal(null)} />}
       {modal === 'settings' && (
         <SettingsModal
           settings={settings}

@@ -37,7 +37,7 @@ export interface EarthState {
 export interface EarthSettings {
   useLocalTime: boolean;
   overlayOpacity: number;
-  particleDensity: 'low' | 'normal' | 'high';
+  particleDensity: 'low' | 'normal' | 'high' | 'ultra';
   playbackSpeed: number;
   mapDetail: 'auto' | 'detailed';
   showBorders: boolean;

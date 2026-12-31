@@ -1,16 +1,18 @@
 import { useState } from 'react';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import type { EarthSettings, EarthState } from '../types';
+import type { Era5Availability } from '../services/arcoEra5';
 
 interface DateModalProps {
   state: EarthState;
   onSelectDate: (iso: string) => void;
   onClose: () => void;
+  era5Avail?: Era5Availability | null;
 }
 
 const WEEKDAYS = ['日', '一', '二', '三', '四', '五', '六'];
 
-export function DateChooserModal({ state, onSelectDate, onClose }: DateModalProps) {
+export function DateChooserModal({ state, onSelectDate, onClose, era5Avail }: DateModalProps) {
   const initial = new Date(state.timestamp);
   const [year, setYear] = useState(initial.getUTCFullYear());
   const [month, setMonth] = useState(initial.getUTCMonth());
@@ -18,6 +20,9 @@ export function DateChooserModal({ state, onSelectDate, onClose }: DateModalProp
   const [selectedDay, setSelectedDay] = useState(initial.getUTCDate());
   const now = new Date();
   const currentYear = now.getUTCFullYear();
+  // ERA5（ARCO）实际可用起点：1940-01-01；拿不到元数据时用这个常量兜底
+  const era5StartYear = era5Avail?.start ? Number(era5Avail.start.slice(0, 4)) : 1940;
+  const minYear = Math.min(era5StartYear, currentYear);
 
   const firstWeekday = new Date(Date.UTC(year, month, 1)).getUTCDay();
   const daysInMonth = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
@@ -58,11 +63,17 @@ export function DateChooserModal({ state, onSelectDate, onClose }: DateModalProp
           {quickPresets.map(p => <button key={p.label} className="ctrl-btn" onClick={p.action}>{p.label}</button>)}
         </div>
 
+        <div className="date-era5-range">
+          <span>ERA5 再分析可用范围</span>
+          <b>{era5Avail ? `${era5Avail.start} → ${era5Avail.finalStop}` : '1940-01-01 → 读取中…'}</b>
+          {era5Avail && <em>ERA5T 初判数据至 {era5Avail.provisionalStop}；超出范围会自动落到最近可用整点并提示</em>}
+        </div>
+
         <div className="calendar-toolbar">
           <button className="cal-nav" onClick={() => shiftMonth(-1)} title="上个月"><ChevronLeft size={17} /></button>
           <div className="cal-selectors">
             <select aria-label="年份" value={year} onChange={e => { setYear(Number(e.target.value)); setSelectedDay(1); }}>
-              {Array.from({ length: currentYear - 2013 + 2 }, (_, i) => currentYear + 1 - i).map(y => <option key={y} value={y}>{y} 年</option>)}
+              {Array.from({ length: currentYear + 1 - minYear + 1 }, (_, i) => currentYear + 1 - i).map(y => <option key={y} value={y}>{y} 年</option>)}
             </select>
             <select aria-label="月份" value={month} onChange={e => { setMonth(Number(e.target.value)); setSelectedDay(1); }}>
               {Array.from({ length: 12 }, (_, i) => i).map(m => <option key={m} value={m}>{m + 1} 月</option>)}
@@ -98,7 +109,10 @@ export function DateChooserModal({ state, onSelectDate, onClose }: DateModalProp
 
         <div className="historical-shortcuts">
           <span>快速跳转年份：</span>
-          {[2015, 2018, 2020, 2022, 2023, 2024, 2025].map(y => (
+          {(era5Avail
+            ? [era5StartYear, era5StartYear + 30, 1980, 2000, 2015, 2024, Number(era5Avail.finalStop.slice(0, 4))]
+            : [1940, 1970, 1980, 2000, 2015, 2024, currentYear]
+          ).filter((y, i, arr) => arr.indexOf(y) === i).map(y => (
             <button key={y} className="ctrl-btn" onClick={() => { setYear(y); setMonth(6); setSelectedDay(15); }}>{y}</button>
           ))}
         </div>
@@ -138,9 +152,10 @@ export function SettingsModal({ settings, state, onUpdateSettings, onUpdateState
           <label className="setting-row">
             <span>流线密度</span>
             <select value={settings.particleDensity} onChange={e => onUpdateSettings({ particleDensity: e.target.value as EarthSettings['particleDensity'] })}>
-              <option value="low">低（省电）</option>
-              <option value="normal">标准</option>
-              <option value="high">高（精细）</option>
+              <option value="low">低 · 约 1.4 千条（省电）</option>
+              <option value="normal">标准 · 约 3.6 千条</option>
+              <option value="high">高 · 约 6 千条</option>
+              <option value="ultra">超高 · 约 9 千条（需较强 GPU/CPU）</option>
             </select>
           </label>
           <label className="setting-row slider-row">

@@ -42,13 +42,13 @@ export class ParticleEngine {
   private canvas: HTMLCanvasElement;
   private ctx: CanvasRenderingContext2D;
   private lastTime = 0;
-  private density: 'low' | 'normal' | 'high' = 'normal';
+  private density: 'low' | 'normal' | 'high' | 'ultra' = 'normal';
   private resetCounter = 0;
   private width = 0;
   private height = 0;
   private dpr = 1;
 
-  constructor(canvas: HTMLCanvasElement, density: 'low' | 'normal' | 'high' = 'normal') {
+  constructor(canvas: HTMLCanvasElement, density: 'low' | 'normal' | 'high' | 'ultra' = 'normal') {
     this.canvas = canvas;
     const ctx = canvas.getContext('2d', { alpha: true });
     if (!ctx) throw new Error('2D canvas unavailable');
@@ -61,7 +61,7 @@ export class ParticleEngine {
     return this.particles.length;
   }
 
-  setDensity(density: 'low' | 'normal' | 'high'): void {
+  setDensity(density: 'low' | 'normal' | 'high' | 'ultra'): void {
     if (density === this.density) return;
     this.density = density;
     this.particles = [];
@@ -86,7 +86,12 @@ export class ParticleEngine {
 
   private initParticles(): void {
     const areaFactor = Math.max(0.55, Math.min(1.35, (this.width * this.height) / (1280 * 760)));
-    const base = this.density === 'low' ? 1200 : this.density === 'high' ? 5000 : 3100;
+    // 流线（粒子）条数：低 1.4k / 标准 3.6k / 高 6k / 超高 9k，再按屏幕面积缩放
+    const base =
+      this.density === 'low' ? 1400
+        : this.density === 'high' ? 6000
+          : this.density === 'ultra' ? 9000
+            : 3600;
     const target = Math.round(base * areaFactor);
     while (this.particles.length < target) this.particles.push(this.spawn(true));
     if (this.particles.length > target) this.particles.length = target;
@@ -250,7 +255,7 @@ export class ParticleEngine {
     c.lineJoin = 'round';
     for (let b = 0; b < buckets.length; b++) {
       if (counts[b] === 0) continue;
-      c.lineWidth = this.density === 'high' ? 0.95 : 1.12;
+      c.lineWidth = this.density === 'ultra' ? 0.85 : this.density === 'high' ? 0.95 : 1.12;
       c.strokeStyle = PARTICLE_COLORS[ctxInfo.animation][b];
       c.globalAlpha = b >= 6 ? 0.82 : b >= 3 ? 0.68 : 0.54;
       c.stroke(buckets[b]);

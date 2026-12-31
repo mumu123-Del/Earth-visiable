@@ -3,6 +3,7 @@ import { Calendar, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Cross
 import { ANIMATIONS, LEVELS, MODES, OVERLAYS, PROJECTIONS } from '../data/layers';
 import type { EarthSettings, EarthState, ModeId } from '../types';
 import { drawColorbar } from '../utils/color';
+import type { Era5Availability } from '../services/arcoEra5';
 
 interface ControlMenuProps {
   state: EarthState;
@@ -19,6 +20,7 @@ interface ControlMenuProps {
   onShare: () => void;
   onSnapshot: () => void;
   onFullscreen: () => void;
+  era5Avail?: Era5Availability | null;
   onColorbarHover: (value: number | null) => void;
   /** 当前图层若来自 ARCO-ERA5，用它覆盖默认的数据源说明 */
   sourceOverride?: string | null;
@@ -44,7 +46,7 @@ function formatDisplayDate(iso: string, useLocal: boolean, isNow: boolean): stri
 export function ControlMenu({
   state, settings, progress, onPatch, onModeChange, onUpdateSettings, onStepTime,
   onLocate, onOpenDate, onOpenSettings, onOpenAbout, onShare, onSnapshot, onFullscreen, onColorbarHover,
-  sourceOverride,
+  sourceOverride, era5Avail,
 }: ControlMenuProps) {
   const currentMode = MODES.find(m => m.id === state.mode) ?? MODES[0];
   const overlayDef = OVERLAYS[state.overlay];
@@ -85,6 +87,13 @@ export function ControlMenu({
           <button className="menu-icon-btn" onClick={() => onUpdateSettings({ useLocalTime: !settings.useLocalTime })} title="切换本地时间 / UTC">
             {settings.useLocalTime ? '本地' : 'UTC'}
           </button>
+        </div>
+        <div className={`era5-range-row ${settings.windSource === 'era5' ? 'active' : ''}`}>
+          <span className="era5-range-label">ERA5 范围</span>
+          <span className="era5-range-value">
+            {era5Avail ? `${era5Avail.start} → ${era5Avail.finalStop}` : '1940-01-01 → 读取中…'}
+          </span>
+          {era5Avail && <span className="era5-range-note">ERA5T 至 {era5Avail.provisionalStop}</span>}
         </div>
 
         {/* Data Row */}
@@ -148,9 +157,13 @@ export function ControlMenu({
             <button
               className={`ctrl-btn ${settings.windSource === 'era5' ? 'selected' : ''}`}
               onClick={() => onUpdateSettings({ windSource: settings.windSource === 'era5' ? 'model' : 'era5' })}
-              title={settings.windSource === 'era5'
-                ? '当前风场来自 Copernicus ERA5（ARCO）0.25° 再分析网格，点击切回 Open-Meteo 模式数据'
-                : '当前风场来自 Open-Meteo 模式点网格（5°/10°），点击切换到 ERA5 0.25° 再分析网格'}
+              title={(
+                settings.windSource === 'era5'
+                  ? '当前风场来自 Copernicus ERA5（ARCO）0.25° 再分析网格，点击切回 Open-Meteo 模式数据'
+                  : '当前风场来自 Open-Meteo 模式点网格（5°/10°），点击切换到 ERA5 0.25° 再分析网格'
+              ) + (era5Avail
+                ? `。ERA5 可用 ${era5Avail.start} → ${era5Avail.finalStop}（ERA5T 初判至 ${era5Avail.provisionalStop}）`
+                : '')}
             >ERA5 0.25°</button>
             <button className="ctrl-btn icon-only" onClick={onLocate} title="飞往我的当前位置"><Crosshair size={14} /></button>
           </div>

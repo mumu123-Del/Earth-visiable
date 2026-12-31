@@ -34,6 +34,8 @@ export interface Era5WindGrid {
 }
 
 export interface Era5Availability {
+  /** 再分析起始日期（UTC），ARCO 为 1940-01-01 */
+  start: string;
   /** 定稿 ERA5 最后一天（UTC，含当天 23:00） */
   finalStop: string;
   /** ERA5T 初判最后一天（UTC，含当天 23:00） */
@@ -97,13 +99,15 @@ export async function fetchEra5Availability(signal?: AbortSignal): Promise<Era5A
     return availabilityCache.value;
   }
   const attrs = await fetchJson<{
+    valid_time_start?: string;
     valid_time_stop?: string;
     valid_time_stop_era5t?: string;
   }>('.zattrs', signal);
+  const start = attrs.valid_time_start ?? '1940-01-01';
   const finalStop = attrs.valid_time_stop ?? '';
   const provisionalStop = attrs.valid_time_stop_era5t ?? finalStop;
   if (!finalStop) throw new Error('ARCO 元数据缺少 valid_time_stop 字段');
-  const value: Era5Availability = { finalStop, provisionalStop };
+  const value: Era5Availability = { start, finalStop, provisionalStop };
   availabilityCache = { value, at: now };
   return value;
 }
@@ -119,7 +123,7 @@ function hourIndex(iso: string): number {
 /** 把一个 ISO 时间规整到 ARCO 可用的最后一个整点 */
 export function clampToEra5Range(iso: string, avail: Era5Availability): string {
   const lastMs = Date.parse(`${avail.provisionalStop}T23:00:00Z`);
-  const firstMs = Date.UTC(1940, 0, 1);
+  const firstMs = Date.parse(`${avail.start || '1940-01-01'}T00:00:00Z`);
   const ms = Math.min(Math.max(Date.parse(iso), firstMs), lastMs);
   const rounded = Math.round(ms / HOUR_MS) * HOUR_MS;
   return new Date(rounded).toISOString();
