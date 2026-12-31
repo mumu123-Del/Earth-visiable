@@ -162,6 +162,11 @@ export interface GeoField {
 export interface SpotlightData {
   lon: number;
   lat: number;
+  /** 上游网格点的海拔（米），说明为何山地格点温度明显低于平原 */
+  elevation?: number;
+  /** Open-Meteo 实际吸附到的网格点坐标 */
+  gridLat?: number;
+  gridLon?: number;
   weather: WeatherPoint;
   marine?: MarinePoint;
   air?: AirPoint;

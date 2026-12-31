@@ -99,6 +99,16 @@ function num(v: unknown): number {
 }
 
 /**
+ * Open-Meteo 单点查询返回的是对象，多点（latitude=a,b,c）才返回数组。
+ * 打点面板此前一律按数组取 data[0].current，单点场景拿到 undefined，
+ * 于是界面上全部指标显示「—」（看起来像"没有数据"）。这里统一归一化。
+ */
+function onePoint<T>(res: T | T[] | undefined | null): T | undefined {
+  if (!res) return undefined;
+  return Array.isArray(res) ? res[0] : (res as T);
+}
+
+/**
  * 物理量合理性检查
  * ---------------
  * 历史问题：只要有一个格点越界就 throw，结果整个图层被拒绝——
@@ -500,14 +510,21 @@ export async function fetchWildfires(signal?: AbortSignal): Promise<FirePoint[]>
   return points;
 }
 
-export async function fetchSpotlight(lon: number, lat: number, level: LevelId = 'surface', signal?: AbortSignal): Promise<{ weather: WeatherPoint; marine?: MarinePoint; air?: AirPoint }> {
+export async function fetchSpotlight(lon: number, lat: number, level: LevelId = 'surface', signal?: AbortSignal): Promise<{ weather: WeatherPoint; marine?: MarinePoint; air?: AirPoint; elevation?: number; gridLat?: number; gridLon?: number }> {
   const pLevel = level === 'surface' ? '' : `,wind_speed_${level},wind_direction_${level},temperature_${level},relative_humidity_${level}`;
+  let gridInfo: { elevation?: number; gridLat?: number; gridLon?: number } = {};
   const weatherReq = fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat.toFixed(3)}&longitude=${lon.toFixed(3)}&current=${WEATHER_SURFACE_VARS}${pLevel}&wind_speed_unit=ms&timezone=GMT`, { signal })
     .then(r => {
       if (!r.ok) throw new Error(`气象点查询 HTTP ${r.status}`);
       return r.json();
-    }).then(arr => {
-      const raw = arr?.[0]?.current ?? {};
+    }).then(res => {
+      const point = onePoint(res);
+      const raw = point?.current ?? {};
+      gridInfo = {
+        elevation: typeof point?.elevation === 'number' ? point.elevation : undefined,
+        gridLat: typeof point?.latitude === 'number' ? point.latitude : undefined,
+        gridLon: typeof point?.longitude === 'number' ? point.longitude : undefined,
+      };
       const w: WeatherPoint = {
         lon, lat,
         temp: num(raw.temperature_2m), rh: num(raw.relative_humidity_2m), dewPoint: num(raw.dew_point_2m),
@@ -522,6 +539,9 @@ export async function fetchSpotlight(lon: number, lat: number, level: LevelId = 
         w.levelRh = num(raw[`relative_humidity_${level}`]);
       }
       assertPlausible('weather', [w]);
+      if (!Number.isFinite(w.temp) && !Number.isFinite(w.windSpeed)) {
+        throw new Error('气象点查询返回全空值（上游可能限流，请稍后重试）');
+      }
       return w;
     });
 
@@ -530,8 +550,8 @@ export async function fetchSpotlight(lon: number, lat: number, level: LevelId = 
     .then(r => {
       if (!r.ok) throw new Error(`海洋点查询 HTTP ${r.status}`);
       return r.json();
-    }).then(arr => {
-      const raw = arr?.[0]?.current ?? {};
+    }).then(res => {
+      const raw = onePoint(res)?.current ?? {};
       const m: MarinePoint = {
         lon, lat, waveHeight: num(raw.wave_height), wavePeriod: num(raw.wave_period),
         waveDirection: num(raw.wave_direction), sst: num(raw.sea_surface_temperature),
@@ -545,8 +565,8 @@ export async function fetchSpotlight(lon: number, lat: number, level: LevelId = 
     .then(r => {
       if (!r.ok) throw new Error(`空气质量点查询 HTTP ${r.status}`);
       return r.json();
-    }).then(arr => {
-      const raw = arr?.[0]?.current ?? {};
+    }).then(res => {
+      const raw = onePoint(res)?.current ?? {};
       const a: AirPoint = {
         lon, lat, pm10: num(raw.pm10), pm25: num(raw.pm2_5), co: num(raw.carbon_monoxide),
         co2: num(raw.carbon_dioxide), no2: num(raw.nitrogen_dioxide), so2: num(raw.sulphur_dioxide),
@@ -557,7 +577,7 @@ export async function fetchSpotlight(lon: number, lat: number, level: LevelId = 
     });
 
   const [weather, marine, air] = await Promise.all([weatherReq, marineReq.catch(() => undefined), airReq.catch(() => undefined)]);
-  return { weather, marine, air };
+  return { weather, marine, air, ...gridInfo };
 }
 
 export function sampleWeather(field: GeoField | null, lon: number, lat: number): WeatherPoint | null {

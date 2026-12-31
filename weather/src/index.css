@@ -339,3 +339,14 @@ a:hover { color: #fff; }
 }
 .date-era5-range b { color: #d8e6f2; font-weight: 600; font-variant-numeric: tabular-nums; }
 .date-era5-range em { font-style: normal; font-size: 10px; color: #66798c; }
+
+/* 打点面板：海拔与最近网格点（解释山地格点温差） */
+.spotlight-gridinfo {
+  display: flex;
+  gap: 10px;
+  padding: 4px 10px 5px;
+  font-size: 10px;
+  color: #6f8397;
+  border-bottom: 1px solid rgba(255,255,255,.06);
+}
+.spotlight-gridinfo b { color: #9db2c6; font-weight: 600; }

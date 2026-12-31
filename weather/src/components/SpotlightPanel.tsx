@@ -76,6 +76,18 @@ export function SpotlightPanel({
         </form>
       )}
 
+      {data && (Number.isFinite(data.elevation) || Number.isFinite(data.gridLat)) && (
+        <div className="spotlight-gridinfo">
+          {Number.isFinite(data.elevation) && <span>格点海拔 <b>{Math.round(data.elevation as number)} m</b></span>}
+          {Number.isFinite(data.gridLat) && Number.isFinite(data.gridLon) && (
+            <span>
+              最近网格点 {(data.gridLat as number).toFixed(2)}°,
+              {(data.gridLon as number).toFixed(2)}°
+            </span>
+          )}
+        </div>
+      )}
+
       {!data && !loading && (
         <div className="spotlight-empty">正在获取该坐标的实时数据…</div>
       )}

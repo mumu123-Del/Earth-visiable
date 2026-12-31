@@ -322,7 +322,15 @@ export default function App() {
     fetchSpotlight(state.spotlight[0], state.spotlight[1], state.level, controller.signal)
       .then(data => {
         if (!controller.signal.aborted) {
-          setSpotlightData({ ...data, lon: state.spotlight![0], lat: state.spotlight![1], fetchedAt: Date.now() });
+          setSpotlightData({
+            ...data,
+            lon: state.spotlight![0],
+            lat: state.spotlight![1],
+            elevation: data.elevation,
+            gridLat: data.gridLat,
+            gridLon: data.gridLon,
+            fetchedAt: Date.now(),
+          });
           setSpotlightLoading(false);
         }
       })
