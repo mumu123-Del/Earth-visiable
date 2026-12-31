@@ -6,7 +6,7 @@
 | 文件 | 说明 |
 | --- | --- |
 | `MYRIADIC_EARTH_INTEGRATION.md` | 集成说明：改了哪些文件、两种用法、验证结果、打包与上游应用步骤 |
-| `myriadic-earth-visiable.patch` | 单个 git 补丁（`git am --keep-cr` 可直接套用，需 `--keep-cr` 因为上游文件是 CRLF），含 `myriadic.py`、`newtab.html`、`build.bat`、`MyRiadic.spec`、`README.md` 与 1.8 MB 的 `assets/earth-visiable.html` |
+| `myriadic-earth-visiable.patch` | 单个 git 补丁（`git am --keep-cr` 可直接套用，需 `--keep-cr` 因为上游文件是 CRLF），含 `myriadic.py`、`newtab.html`、`build.bat`、`MyRiadic.spec`、`README.md` 与 2.45 MB 的 `assets/earth-visiable.html` |
 
 ## 应用
 

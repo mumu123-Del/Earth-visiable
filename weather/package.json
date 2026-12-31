@@ -9,7 +9,10 @@
     "preview": "vite preview",
     "serve": "node proxy/serve.mjs",
     "arco-proxy": "node proxy/arco-proxy.mjs",
-    "verify:era5": "node scripts/verify-era5.mjs"
+    "verify:era5": "node scripts/verify-era5.mjs",
+    "verify:cams": "node scripts/verify-cams.mjs",
+    "verify:era5:layers": "node scripts/verify-era5-layers.mjs",
+    "verify:era5:scalars": "node scripts/verify-era5-scalars.mjs"
   },
   "dependencies": {
     "clsx": "2.1.1",

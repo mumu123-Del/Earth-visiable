@@ -70,7 +70,7 @@ async function fetchChunks<T>(
       const idx = next++;
       if (signal?.aborted) throw new DOMException('Aborted', 'AbortError');
       let lastError: unknown;
-      for (let attempt = 0; attempt < 2; attempt++) {
+      for (let attempt = 0; attempt < 4; attempt++) {
         try {
           results[idx] = await fetcher(chunks[idx], idx);
           lastError = undefined;
@@ -78,7 +78,12 @@ async function fetchChunks<T>(
         } catch (err) {
           lastError = err;
           if (signal?.aborted) throw err;
-          await new Promise(resolve => window.setTimeout(resolve, 850 + idx * 250));
+          const isRateLimit = err instanceof Error && /HTTP 429\b/.test(err.message);
+          // 429 是 Open-Meteo 的分钟级配额，必须等够时间，否则越重试越糟
+          const wait = isRateLimit
+            ? 8000 * (attempt + 1)
+            : 700 * 2 ** attempt + (idx % 4) * 200;
+          await new Promise(resolve => window.setTimeout(resolve, wait));
         }
       }
       if (lastError) throw lastError;
@@ -93,28 +98,62 @@ function num(v: unknown): number {
   return typeof v === 'number' && Number.isFinite(v) ? v : NaN;
 }
 
-/** 物理量合理性检查：拒绝来自上游的损坏/越界数值，不渲染伪值 */
+/**
+ * 物理量合理性检查
+ * ---------------
+ * 历史问题：只要有一个格点越界就 throw，结果整个图层被拒绝——
+ * 实测过 CAMS 在西非沙尘季 us_aqi=695、dust>2000，明明是真实现象却让整场空气数据失败。
+ * 现在的策略：
+ *   1. 上限按「物理上可能出现的极端值」设定（AQI、沙尘这些是开放上界的量）；
+ *   2. 个别格点越界 → 置为 NaN（显示为透明缺口），绝不画成正常值；
+ *   3. 若超过 5% 的格点越界，说明是系统性错误（单位/解析/接口变更），此时整体抛错。
+ */
 const BOUNDS = {
   temp: [-95, 65], rh: [0, 100], dewPoint: [-100, 45], pressure: [850, 1085],
-  precip: [0, 500], cloudCover: [0, 100], windSpeed: [0, 150], windDirection: [0, 360],
-  tpw: [0, 100], cape: [0, 10000], uv: [0, 20],
-  levelWindSpeed: [0, 200], levelWindDirection: [0, 360], levelTemp: [-110, 50], levelRh: [0, 100],
-  waveHeight: [0, 30], wavePeriod: [0, 30], waveDirection: [0, 360], sst: [-3, 40],
-  currentSpeed: [0, 6], currentDirection: [0, 360],
-  pm10: [0, 5000], pm25: [0, 3000], co: [0, 50000], co2: [250, 800],
-  no2: [0, 1000], so2: [0, 1000], dust: [0, 2000], aod: [0, 8], aqi: [0, 600],
+  precip: [0, 800], cloudCover: [0, 100], windSpeed: [0, 200], windDirection: [0, 360],
+  tpw: [0, 120], cape: [0, 20000], uv: [0, 30],
+  levelWindSpeed: [0, 250], levelWindDirection: [0, 360], levelTemp: [-110, 50], levelRh: [0, 100],
+  waveHeight: [0, 40], wavePeriod: [0, 40], waveDirection: [0, 360], sst: [-3, 45],
+  currentSpeed: [0, 8], currentDirection: [0, 360],
+  // CAMS：PM、沙尘、CO 与 AQI 均可出现极高的真实极端值（沙尘暴、野火）
+  pm10: [0, 20000], pm25: [0, 10000], co: [0, 200000], co2: [250, 1200],
+  no2: [0, 5000], so2: [0, 5000], dust: [0, 20000], aod: [0, 12], aqi: [0, 2000],
 } as const;
 
 function assertPlausible(kind: 'weather' | 'marine' | 'air', points: readonly object[]): void {
+  let flagged = 0;
+  let dropped = 0;
   for (const row of points) {
     const point = row as Record<string, unknown>;
+    let pointFlagged = false;
     for (const [key, range] of Object.entries(BOUNDS)) {
       const v = point[key];
       if (typeof v !== 'number' || Number.isNaN(v)) continue;
-      if (!Number.isFinite(v) || v < range[0] || v > range[1]) {
-        throw new Error(`${kind} 数据出现越界值 ${key}=${v}，已拒绝本次响应`);
+      if (!Number.isFinite(v)) {
+        point[key] = NaN;   // Infinity 一定是坏值
+        dropped++;
+        pointFlagged = true;
+        continue;
+      }
+      if (v < range[0] || v > range[1]) {
+        point[key] = NaN;   // 越界：置缺测，不显示为正常值
+        dropped++;
+        pointFlagged = true;
       }
     }
+    if (pointFlagged) flagged++;
+  }
+  const ratio = points.length ? flagged / points.length : 0;
+  if (ratio > 0.05) {
+    throw new Error(
+      `${kind} 数据有 ${(ratio * 100).toFixed(1)}% 的格点越界（共 ${dropped} 个值），` +
+      '疑似单位或接口变更，已拒绝本次响应',
+    );
+  }
+  if (flagged > 0) {
+    console.warn(
+      `[data-quality] ${kind}: ${flagged} 个格点越界（${dropped} 个值），已置为缺测并在图上显示为缺口`,
+    );
   }
 }
 

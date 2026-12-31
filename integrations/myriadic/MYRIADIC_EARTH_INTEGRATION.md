@@ -14,7 +14,7 @@
 
 | 文件 | 变更 |
 | --- | --- |
-| `assets/earth-visiable.html` | 新增。由 Earth-visiable 的 `weather/dist/index.html` 单文件构建产物复制而来（1,834,514 字节，JS/CSS 全部内联，离线外壳） |
+| `assets/earth-visiable.html` | 新增。由 Earth-visiable 的 `weather/dist/index.html` 单文件构建产物复制而来（2,450,803 字节，JS/CSS 全部内联，离线外壳） |
 | `myriadic.py` | 新增 `load_earth()` / `open_earth_page()` / `is_earth_url()` / `address_text()`；设置项「新标签页」；菜单「查看 → 地球实况」+ `Ctrl+Shift+E`；虚拟路由 `myriadic.local/earth` |
 | `newtab.html` | 搜索框下方新增「🌍 地球实况 · Earth-visiable」入口 |
 | `build.bat` | PyInstaller 增加 `--add-data "assets\earth-visiable.html;assets"` |
@@ -78,7 +78,7 @@ build.bat
 iscc installer.iss
 ```
 
-体积影响：安装包增加约 1.8 MB（gzip 后约 590 KB）。
+体积影响：安装包增加约 2.45 MB（gzip 后约 797 KB）。
 
 ---
 
