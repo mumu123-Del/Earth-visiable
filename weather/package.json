@@ -12,7 +12,9 @@
     "verify:era5": "node scripts/verify-era5.mjs",
     "verify:cams": "node scripts/verify-cams.mjs",
     "verify:era5:layers": "node scripts/verify-era5-layers.mjs",
-    "verify:era5:scalars": "node scripts/verify-era5-scalars.mjs"
+    "verify:era5:scalars": "node scripts/verify-era5-scalars.mjs",
+    "deploy": "wrangler deploy",
+    "deploy:dev": "wrangler dev"
   },
   "dependencies": {
     "clsx": "2.1.1",

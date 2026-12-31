@@ -68,6 +68,11 @@ npm run dev
 
 服务启动时通过 `instrumentation.ts` 自动建表并从 NASA NCCS OPeNDAP 增量摄入最近 48 小时与未来 24 小时的 GEOS-FP 数据；AERONET 观测按小时刷新。
 
+## 长期部署
+
+预览端口随沙箱会话消失；要固定网址请见 [`DEPLOY.md`](DEPLOY.md)：推荐把静态页面与 `/arco` 代理
+合并成一个 Cloudflare Worker（同源部署，免费额度 10 万请求/天，已本地验证通过）。
+
 ## 验证状态
 
 - `weather`：`npx tsc --noEmit` 与 `npm run build` 通过。

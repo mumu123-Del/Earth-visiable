@@ -1,0 +1,55 @@
+# 构建 weather/ 并发布到 GitHub Pages
+# 注意：ARCO-ERA5 需要代理，请在仓库 Settings → Secrets and variables → Actions
+# 里添加 VITE_ARCO_BASE（例如 https://arco-era5-proxy.xxx.workers.dev）
+name: Deploy weather to GitHub Pages
+
+on:
+  push:
+    branches: [folk, main]
+    paths:
+      - 'weather/**'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: weather/package-lock.json
+      - name: Install & typecheck
+        working-directory: weather
+        run: |
+          npm ci
+          npx tsc --noEmit
+      - name: Build
+        working-directory: weather
+        env:
+          VITE_ARCO_BASE: ${{ secrets.VITE_ARCO_BASE }}
+        run: npm run build
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: weather/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
