@@ -44,6 +44,26 @@ npx wrangler deploy --routes "earth.example.com/*"
 
 ---
 
+
+## Cloudflare Workers Builds（Git 自动部署）的正确设置
+
+Workers Builds 的**部署步骤在仓库根目录**执行 `npx wrangler deploy`，所以仓库根必须有配置。
+根目录这份 `wrangler.toml` 把 `main` 与 `assets` 都指向 `weather/` 下的正确位置。
+
+控制台 → Workers & Pages → earth-visiable → Settings → Build：
+
+| 字段 | 值 |
+| --- | --- |
+| Root directory | 留空（仓库根） |
+| Build command | `cd weather && npm ci && npm run build` |
+| Deploy command | `npx wrangler deploy` |
+
+> 踩过的坑：配置只放在 `weather/wrangler.toml` 时，根目录的 `npx wrangler deploy`
+> 找不到它，于是自动生成一份「assets = weather 目录、无 worker 脚本」的配置，
+> 结果把 Vite 的源模板 `weather/index.html`（586 字节，指向 `/src/main.tsx`）
+> 当成首页发布，`/arco` 与 `/health` 全部 404。
+> 根目录配置加上后，`/` 与 `/arco` 都恢复。
+
 ## 方案 B：静态托管 + 独立代理
 
 页面放 GitHub Pages / Cloudflare Pages / Vercel，代理单独跑一个 Worker。

@@ -1,4 +1,5 @@
 # Cloudflare Worker 配置：静态页面 + /arco 代理一体化
+# 在 weather/ 目录内部署时用这份；仓库根目录部署用根目录那份 wrangler.toml
 # 部署：npx wrangler deploy   （首次需 npx wrangler login）
 name = "earth-visiable"
 main = "proxy/worker.js"

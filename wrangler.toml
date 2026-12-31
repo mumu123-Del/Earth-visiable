@@ -1,0 +1,24 @@
+# 仓库根目录的 Cloudflare 配置
+# ---------------------------------------------
+# Workers Builds 的部署步骤是在仓库根目录执行 `npx wrangler deploy` 的。
+# 之前配置只放在 weather/ 里，根目录找不到 → 平台自动生成一份
+# 「assets = weather 目录、无 worker 脚本」的配置，结果把 Vite 的
+# 源模板 weather/index.html（586 字节，指向 /src/main.tsx）当成了首页。
+# 这份根配置把 main 与 assets 都指到正确位置，根目录直接 deploy 即可。
+
+name = "earth-visiable"
+main = "weather/proxy/worker.js"
+compatibility_date = "2026-01-01"
+
+# 静态产物：weather/dist/index.html（单文件，JS/CSS/WASM 全内联）
+[assets]
+directory = "./weather/dist"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+
+# 让 `wrangler deploy` 自己也能构建（平台构建步骤留空时兜底）
+[build]
+command = "npm --prefix weather ci && npm --prefix weather run build"
+
+[observability]
+enabled = true
