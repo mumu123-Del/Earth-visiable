@@ -56,6 +56,14 @@ export const DATA_SOURCES = {
     license: 'NASA Earthdata Open Data',
     note: '未配置 NASA FIRMS MAP_KEY 时的实测事件回退源，不代表全部火点',
   },
+  nsmc: {
+    provider: '国家卫星气象中心 NSMC / CMA',
+    dataset: '风云四号 B 星 AGRI 真彩色全圆盘 / 中国区卫星云图',
+    resolution: '1 km · 15 min 逐帧观测',
+    url: 'https://data.nsmc.org.cn/DataPortal/cn/home/index.html',
+    license: '中国气象局公开云图服务，使用时请遵守 CMA 数据使用规定',
+    note: '通过 img.nsmc.org.cn 官方 XML 清单读取逐帧观测时间与图像，不做重投影或替代填充',
+  },
   basemap: {
     provider: 'Natural Earth / world-atlas',
     dataset: '110 m & 50 m 陆地与国界矢量',

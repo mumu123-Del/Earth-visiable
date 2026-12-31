@@ -202,6 +202,7 @@ export function AboutModal({ onClose }: { onClose: () => void }) {
               <li><b>大气化学 / 颗粒物：</b>Open-Meteo Air Quality（Copernicus CAMS Global，cams_global）</li>
               <li><b>可见极光：</b>NOAA SWPC OVATION Aurora 1° 实时极光概率</li>
               <li><b>活跃火点：</b>配置 <code>VITE_NASA_FIRMS_MAP_KEY</code> 后使用 NASA FIRMS VIIRS 375 m 卫星热异常；未配置时使用 NASA EONET v3 实测野火事件（仅较大灾害）</li>
+              <li><b>风云卫星实况云图：</b>国家卫星气象中心（NSMC / CMA）FY-4B AGRI 全圆盘 / 中国区真彩色，1 km · 15 min，点击顶栏「风云卫星云图」查看逐帧实况</li>
               <li><b>地理底图：</b>Natural Earth / world-atlas（Public Domain）</li>
             </ul>
           </div>

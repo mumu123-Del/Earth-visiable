@@ -13,7 +13,7 @@
 
 ## 数据质量原则
 
-1. **真实源优先**：气象 ECMWF IFS / ERA5、海洋 Copernicus Marine / MFWAM / WAVEWATCH III、大气成分 Copernicus CAMS、气溶胶 NASA GMAO GEOS-FP、地基观测 AERONET V3、极光 NOAA SWPC OVATION、火点 NASA FIRMS / EONET。
+1. **真实源优先**：气象 ECMWF IFS / ERA5、海洋 Copernicus Marine / MFWAM / WAVEWATCH III、大气成分 Copernicus CAMS、气溶胶 NASA GMAO GEOS-FP、地基观测 AERONET V3、极光 NOAA SWPC OVATION、火点 NASA FIRMS / EONET，以及国家卫星气象中心（NSMC）FY-4B 风云卫星实况云图（顶栏「风云卫星云图」逐帧查看）。
 2. **零合成兜底**：已移除 `weather` 中的 `createSynthetic*` 生成器与三份 15° 种子 JSON；接口异常时清空该图层并显示错误与「重试」。
 3. **严格完整性**：所有分块请求必须全部成功；物理量做范围合理性校验；缺测格点保持透明，不做空间外推伪填充；气溶胶摄入拒绝 NaN、全缺测与超物理上限的响应。
 4. **可溯源**：每个 `GeoField` 携带 `provenance`（提供方、数据集、分辨率、许可、链接）并显示在界面；`/api/health` 返回数据谱系、时间覆盖与摄入状态。

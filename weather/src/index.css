@@ -183,6 +183,48 @@ a:hover { color: #fff; }
 .about-disclaimer p { margin: 0 0 6px; }
 .about-disclaimer p:last-child { margin-bottom: 0; }
 
+.info-satellite {
+  padding: 2px 7px; border: 1px solid rgba(231, 202, 122, .45); border-radius: 4px;
+  background: rgba(231, 202, 122, .1); color: #e7ca7a; font-size: 10.5px; cursor: pointer;
+}
+.info-satellite:hover { background: rgba(231, 202, 122, .22); }
+.modal-satellite { width: min(760px, 100%); }
+.satellite-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+.satellite-tabs button {
+  padding: 4px 10px; border: 1px solid rgba(255, 255, 255, .2); border-radius: 4px;
+  background: rgba(255, 255, 255, .05); color: #b9c6d6; font-size: 11.5px; cursor: pointer;
+}
+.satellite-tabs button.active { background: rgba(231, 202, 122, .2); border-color: #e7ca7a; color: #f4e1a8; }
+.satellite-desc { margin: 0 0 9px; font-size: 11px; color: #8fa2b6; }
+.satellite-stage {
+  position: relative; min-height: 280px; max-height: 56vh; display: flex; align-items: center;
+  justify-content: center; overflow: hidden; border-radius: 5px; background: #050a12;
+  border: 1px solid rgba(255, 255, 255, .12);
+}
+.satellite-stage img { display: block; max-width: 100%; max-height: 56vh; object-fit: contain; }
+.satellite-status { display: flex; flex-direction: column; align-items: center; gap: 10px; color: #9db2c6; font-size: 12px; text-align: center; padding: 20px; }
+.satellite-error { color: #ffd0c5; }
+.satellite-error button {
+  display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 4px;
+  border: 1px solid rgba(255, 208, 197, .4); background: rgba(255, 208, 197, .12); color: #fff; cursor: pointer;
+}
+.satellite-img-loading {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  background: rgba(5, 10, 18, .65); color: #d8c07d; font-size: 12px;
+}
+.satellite-frames { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 8px; }
+.satellite-frames button {
+  padding: 3px 8px; border-radius: 3px; border: 1px solid rgba(255,255,255,.16);
+  background: rgba(255,255,255,.04); color: #a9bacd; font-size: 10.5px; cursor: pointer;
+}
+.satellite-frames button.active { background: #e7ca7a; color: #141822; border-color: #e7ca7a; font-weight: 600; }
+.satellite-attribution {
+  display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px;
+  margin-top: 9px; font-size: 10.5px; color: #8fa2b6;
+}
+.satellite-attribution a { color: #d8c07d; text-decoration: none; }
+.satellite-attribution a:hover { text-decoration: underline; }
+
 .data-error-banner {
   position: absolute; left: 50%; bottom: 54px; transform: translateX(-50%);
   display: flex; align-items: center; gap: 12px; max-width: min(720px, calc(100vw - 24px));

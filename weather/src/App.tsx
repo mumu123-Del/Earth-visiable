@@ -3,6 +3,7 @@ import { Maximize2, Minus, Plus, RotateCcw } from 'lucide-react';
 import { ControlMenu } from './components/ControlMenu';
 import { EarthViewport, type EarthViewportHandle } from './components/EarthViewport';
 import { AboutModal, DateChooserModal, SettingsModal } from './components/Modals';
+import { SatellitePanel } from './components/SatellitePanel';
 import { SpotlightPanel } from './components/SpotlightPanel';
 import { DEFAULT_SETTINGS, DEFAULT_STATE, MODES, OVERLAYS, getOverlayScalar, getTextValue } from './data/layers';
 import {
@@ -32,7 +33,7 @@ export default function App() {
   const [progress, setProgress] = useState<{ value: number; status: string; error?: string }>({ value: 0.14, status: '正在连接全球模式数据…' });
   const [retryKey, setRetryKey] = useState(0);
   const [noticeBanner, setNoticeBanner] = useState<string | null>(null);
-  const [modal, setModal] = useState<'date' | 'settings' | 'about' | null>(null);
+  const [modal, setModal] = useState<'date' | 'settings' | 'about' | 'satellite' | null>(null);
   const [hoverCoords, setHoverCoords] = useState<[number, number] | null>(null);
   const [colorbarValue, setColorbarValue] = useState<number | null>(null);
   const viewportRef = useRef<EarthViewportHandle>(null);
@@ -402,6 +403,7 @@ export default function App() {
             <span>{state.isNow ? new Date().toLocaleDateString('zh-CN', { timeZone: settings.useLocalTime ? undefined : 'UTC' }).replace(/\//g, '-') : (settings.useLocalTime ? new Date(state.timestamp).toLocaleString('zh-CN', { hour12: false }).replace(/\//g, '-') : `${state.timestamp.slice(0, 16).replace('T', ' ')} UTC`)}</span>
             <span className="info-live-dot" data-live={isLive ? '1' : '0'} title={isLive ? '实时模式数据' : '数据加载中或参考场'} />
           </button>
+          <button className="info-satellite" onClick={() => setModal('satellite')} title="查看国家卫星气象中心 FY-4B 实况云图">风云卫星云图</button>
           <span className="info-sep" />
           <div className="info-overlay">
             <strong>{overlayDef.fullName}</strong><span>{overlayQualifier}</span>
@@ -511,6 +513,7 @@ export default function App() {
         />
       )}
       {modal === 'about' && <AboutModal onClose={() => setModal(null)} />}
+      {modal === 'satellite' && <SatellitePanel onClose={() => setModal(null)} />}
     </div>
   );
 }

@@ -13,6 +13,7 @@
 | 极光概率 | [NOAA SWPC](https://www.swpc.noaa.gov/) | OVATION Aurora 30–45 min 预报 | 1° × 1° | 网格完整性 + 0–100% 概率校验；经纬度映射与 `sampleAurora` 对齐 | US Government Open Data |
 | 活跃火点（推荐） | [NASA FIRMS](https://firms.modaps.eosdis.nasa.gov/) | VIIRS SNPP 375 m NRT 热异常（近 24 h） | 375 m 点观测 | 需设置 `VITE_NASA_FIRMS_MAP_KEY`；校验经纬度 | NASA Open Data |
 | 活跃火点（回退） | [NASA EONET v3](https://eonet.gsfc.nasa.gov/docs/v3) | Wildfires 开放事件（近 14 天） | 事件级 | 仅较大灾害事件，界面与文档明确说明其局限 | NASA Open Data |
+| 风云卫星实况云图 | [国家卫星气象中心 NSMC / 中国气象局](https://data.nsmc.org.cn/DataPortal/cn/home/index.html) | FY-4B AGRI 全圆盘真彩色、中国区真彩色（通过 `img.nsmc.org.cn` 官方 XML 清单读取逐帧观测时间） | 1 km · 15 min 逐帧 | 仅允许 `img.nsmc.org.cn` 官方域名；按 XML `time` 精确标注 UTC 观测时间；不做重投影或替代填充；加载失败明确报错并支持重试 | CMA 公开云图服务，需遵守其数据使用规定；原始 L1/L2 数据下载需在 data.cma.cn 实名注册 |
 | 底图 | [Natural Earth](https://www.naturalearthdata.com/) / world-atlas | 110 m、50 m 矢量 | 1:110 m / 1:50 m | — | Public Domain |
 
 ### 与旧版相比的数据改进
