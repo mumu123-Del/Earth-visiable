@@ -1,1 +1,49 @@
 # Earth-visiable
+
+地球科学可视化项目集合。所有图层均直接来自权威数值预报模式、再分析资料与卫星/地面观测，**不使用合成场、气候态或低分辨率种子快照伪造数据**。上游失败时明确报错并支持重试，而不是静默切换到假数据。
+
+仓库已由原先的两个压缩包展开为可直接阅读、构建与部署的源码目录：
+
+| 目录 | 技术栈 | 内容 |
+|---|---|---|
+| [`weather/`](./weather) | Vite + React + TypeScript + Canvas | 全球风场、气温、降水、海洋洋流/波浪/海温、CAMS 大气成分、NOAA 极光、卫星火点交互地球 |
+| [`aerosol/`](./aerosol) | Next.js 16 + Drizzle + PostgreSQL | 基于 NASA GEOS-FP 的 7 类气溶胶柱质量、近地面浓度与输送速度、三维风场轨迹积分、AERONET 站点验证 |
+
+详细的数据来源、分辨率、许可与引用见 [`DATA_SOURCES.md`](./DATA_SOURCES.md)。
+
+## 数据质量原则
+
+1. **真实源优先**：气象 ECMWF IFS / ERA5、海洋 Copernicus Marine / MFWAM / WAVEWATCH III、大气成分 Copernicus CAMS、气溶胶 NASA GMAO GEOS-FP、地基观测 AERONET V3、极光 NOAA SWPC OVATION、火点 NASA FIRMS / EONET。
+2. **零合成兜底**：已移除 `weather` 中的 `createSynthetic*` 生成器与三份 15° 种子 JSON；接口异常时清空该图层并显示错误与「重试」。
+3. **严格完整性**：所有分块请求必须全部成功；物理量做范围合理性校验；缺测格点保持透明，不做空间外推伪填充；气溶胶摄入拒绝 NaN、全缺测与超物理上限的响应。
+4. **可溯源**：每个 `GeoField` 携带 `provenance`（提供方、数据集、分辨率、许可、链接）并显示在界面；`/api/health` 返回数据谱系、时间覆盖与摄入状态。
+
+## 快速启动
+
+### weather（前端静态应用）
+
+```bash
+cd weather
+npm install
+# 可选：配置 NASA FIRMS MAP_KEY 启用 VIIRS 375 m 卫星火点
+cp .env.example .env.local
+npm run dev
+```
+
+`npm run build` 生成单文件 `dist/index.html`（`vite-plugin-singlefile`），可直接静态托管。
+
+### aerosol（Next.js + PostgreSQL）
+
+```bash
+cd aerosol
+npm install
+cp .env.example .env.local   # 设置 DATABASE_URL
+npm run dev
+```
+
+服务启动时通过 `instrumentation.ts` 自动建表并从 NASA NCCS OPeNDAP 增量摄入最近 48 小时与未来 24 小时的 GEOS-FP 数据；AERONET 观测按小时刷新。
+
+## 验证状态
+
+- `weather`：`npx tsc --noEmit` 与 `npm run build` 通过。
+- `aerosol`：`npm run build`（含 Next.js TypeScript 检查）通过。

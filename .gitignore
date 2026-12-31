@@ -1,0 +1,13 @@
+# Dependencies & build outputs
+node_modules/
+.next/
+dist/
+out/
+.turbo/
+.cache/
+*.log
+*.tsbuildinfo
+.env
+.env.local
+.env.*.local
+.DS_Store

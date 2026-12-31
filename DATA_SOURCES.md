@@ -1,0 +1,44 @@
+# 数据源与质量说明
+
+本项目只使用公开、权威、可引用的数据源。下方列出每个变量族的具体来源、空间/时间分辨率、质量控制与许可。
+
+## weather/ — 全球交互地球
+
+| 数据域 | 提供方 | 数据集 / 模式 | 分辨率 | 质量控制 | 许可 |
+|---|---|---|---|---|---|
+| 气象与等压面（近实时） | [Open-Meteo](https://open-meteo.com/en/docs) | ECMWF IFS 0.25° / GFS 0.25°（`best_match` 无缝选择） | 0.25°，15 min–1 h | 全分块成功校验 + 物理量范围校验（温度、气压、风、湿度、CAPE、UV 等） | CC BY 4.0 |
+| 气象（>7 天历史） | Open-Meteo Historical Archive | ECMWF ERA5 / ERA5-Land 再分析 | 0.25°，1 h | 同上；再分析融合卫星与地面观测 | CC BY 4.0 |
+| 海洋洋流 / 波浪 / 海温 | [Open-Meteo Marine](https://open-meteo.com/en/docs/marine-weather-api) | Copernicus Marine / MeteoFrance MFWAM / NOAA WAVEWATCH III | 0.08°–0.25°，15 min–1 h | `cell_selection=sea` 海陆掩膜 + 范围校验 | CC BY 4.0 |
+| 大气化学 / 颗粒物 | [Open-Meteo Air Quality](https://open-meteo.com/en/docs/air-quality-api) | Copernicus CAMS Global（`domains=cams_global`） | ~0.4°，1 h | 范围校验（PM、CO、CO₂、NO₂、SO₂、沙尘、AOD、AQI） | CC BY 4.0 |
+| 极光概率 | [NOAA SWPC](https://www.swpc.noaa.gov/) | OVATION Aurora 30–45 min 预报 | 1° × 1° | 网格完整性 + 0–100% 概率校验；经纬度映射与 `sampleAurora` 对齐 | US Government Open Data |
+| 活跃火点（推荐） | [NASA FIRMS](https://firms.modaps.eosdis.nasa.gov/) | VIIRS SNPP 375 m NRT 热异常（近 24 h） | 375 m 点观测 | 需设置 `VITE_NASA_FIRMS_MAP_KEY`；校验经纬度 | NASA Open Data |
+| 活跃火点（回退） | [NASA EONET v3](https://eonet.gsfc.nasa.gov/docs/v3) | Wildfires 开放事件（近 14 天） | 事件级 | 仅较大灾害事件，界面与文档明确说明其局限 | NASA Open Data |
+| 底图 | [Natural Earth](https://www.naturalearthdata.com/) / world-atlas | 110 m、50 m 矢量 | 1:110 m / 1:50 m | — | Public Domain |
+
+### 与旧版相比的数据改进
+
+- 删除 `src/data/{liveSeed,marineSeed,airSeed}.json`（15° 低分辨率静态快照）与 `createSyntheticWeather/Marine/Air` 全部合成算法；`GeoField` 不再有 `isSynthetic` / `isFallback`。
+- 所有 API 分块必须全部成功，避免残缺地图被静默拼出；缺测格点为 `NaN`，渲染时透明跳过，不作最近邻外推。
+- 物理量范围校验拒绝损坏响应；`loadCachedField` 使用 `earth-v3:` 命名空间并校验 `provenance`，绝不读取旧版缓存。
+- 修复极光图层渲染中经度 +180° 偏移，与 NOAA OVATION 网格及 `sampleAurora` 保持一致。
+- 新增 `src/services/provenance.ts` 溯源注册表、界面右下角数据来源徽章、失败横幅与重试按钮；「关于」弹窗更新为真实数据说明。
+- 重要派生量（湿球温度、风功率密度、海温距平/珊瑚热应激、部分气溶胶组分）由核心实测/模式变量按物理公式计算，已在文档中明确标注。
+
+## aerosol/ — 气溶胶粒子轨迹模拟
+
+| 数据域 | 提供方 | 数据集 / 变量 | 分辨率 | 质量控制 | 许可 |
+|---|---|---|---|---|---|
+| 气溶胶柱质量、地表浓度、质量通量、AOD | [NASA GMAO](https://gmao.gsfc.nasa.gov/) / NASA NCCS OPeNDAP | GEOS-FP `tavg3_2d_aer_Nx`：ducmass、sscmass、bccmass、occmass、brcmass、so4cmass、nicmass 等 7 类 GOCART 物种 + `totexttau` | 原始 0.25° × 0.3125°，展示抽稀至 0.5° × 0.625° / 1° × 1.25°，3 h | 按时间轴逐点核对请求时次；拒绝 NaN、全缺测与超物理上限批次；上游异常重读时间轴最多 8 次 | NASA Open Data |
+| 三维风场与地面气压 | NASA GMAO / NASA NCCS OPeNDAP | GEOS-FP `inst3_3d_asm_Np`：u、v、omega（8 个气压层）+ ps | 原始 0.25° × 0.3125°，展示 2° × 2.5°，3 h | 气压层坐标核对 + 上述时次/数值校验 | NASA Open Data |
+| 地基 AOD 验证 | [AERONET](https://aeronet.gsfc.nasa.gov/) | Version 3 日均 AOD：**Level 2.0 优先**（最终校准 + 严格质检），样本不足时回退 **Level 1.5**（云剔除） | 全球站点直射太阳观测 | 剔除 AOD ∉ [0,5]、Ångström ∉ [-1,3]、非法坐标与日期；结果含质量等级 `lev20`/`lev15` 及模式相关系数/偏差 | NASA Open Data |
+
+### 与旧版相比的数据改进
+
+- AERONET 从固定 Level 1.5 升级为 **Level 2.0 优先 + 1.5 回退**，并新增观测值合理性校验；数据库 `aeronet_sites` 增加 `level` 列（含自动迁移），响应 `/api/aeronet` 返回质量等级。
+- `ingest.ts` 校验增强：拒绝含 NaN、全部为填充值或超出物理上限的 OPeNDAP 批次。
+- `/api/health` 扩展为完整数据谱系接口，返回三大数据源的提供机构、数据集、变量、分辨率、时间覆盖、站点数量与摄入状态。
+- 界面「数据与方法」同步展示当前 AERONET 质量等级与 GEOS-FP 抽稀说明。
+
+## 引用与免责
+
+数据归属各原始机构（ECMWF、Copernicus/CAMS、Copernicus Marine、MeteoFrance、NOAA、NASA GMAO、AERONET PIs、NASA FIRMS/EONET），使用时请遵守各自引用要求。可视化结果仅供科研、教学与参考，不可替代官方预警、航空或航海决策。

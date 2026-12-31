@@ -1,0 +1,233 @@
+import { useState } from 'react';
+import { ChevronLeft, ChevronRight, X } from 'lucide-react';
+import type { EarthSettings, EarthState } from '../types';
+
+interface DateModalProps {
+  state: EarthState;
+  onSelectDate: (iso: string) => void;
+  onClose: () => void;
+}
+
+const WEEKDAYS = ['日', '一', '二', '三', '四', '五', '六'];
+
+export function DateChooserModal({ state, onSelectDate, onClose }: DateModalProps) {
+  const initial = new Date(state.timestamp);
+  const [year, setYear] = useState(initial.getUTCFullYear());
+  const [month, setMonth] = useState(initial.getUTCMonth());
+  const [hour, setHour] = useState(initial.getUTCHours());
+  const [selectedDay, setSelectedDay] = useState(initial.getUTCDate());
+  const now = new Date();
+  const currentYear = now.getUTCFullYear();
+
+  const firstWeekday = new Date(Date.UTC(year, month, 1)).getUTCDay();
+  const daysInMonth = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+  const cells: (number | null)[] = [...Array(firstWeekday).fill(null), ...Array.from({ length: daysInMonth }, (_, i) => i + 1)];
+
+  const commitDate = (y: number, m: number, d: number, h: number) => {
+    const iso = new Date(Date.UTC(y, m, d, h, 0, 0)).toISOString();
+    onSelectDate(iso);
+    onClose();
+  };
+
+  const shiftMonth = (delta: number) => {
+    const next = new Date(Date.UTC(year, month + delta, 1));
+    setYear(next.getUTCFullYear());
+    setMonth(next.getUTCMonth());
+    setSelectedDay(1);
+  };
+
+  const quickPresets = [
+    { label: '当前实时', action: () => { onSelectDate(new Date().toISOString()); onClose(); } },
+    { label: '-3 小时', action: () => commitDate(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), now.getUTCHours() - 3) },
+    { label: '+3 小时', action: () => commitDate(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), now.getUTCHours() + 3) },
+    { label: '-1 天', action: () => commitDate(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - 1, now.getUTCHours()) },
+    { label: '+1 天', action: () => commitDate(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1, now.getUTCHours()) },
+    { label: '-5 天', action: () => commitDate(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - 5, now.getUTCHours()) },
+    { label: '+5 天', action: () => commitDate(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 5, now.getUTCHours()) },
+  ];
+
+  return (
+    <div className="modal-backdrop" onMouseDown={e => { if (e.target === e.currentTarget) onClose(); }}>
+      <div className="modal-card modal-date card" role="dialog" aria-modal="true" aria-label="选择日期与时间">
+        <div className="modal-header">
+          <h2>选择日期与时间 <span className="modal-subtitle">UTC 协调世界时</span></h2>
+          <button className="modal-close" onClick={onClose} title="关闭"><X size={16} /></button>
+        </div>
+
+        <div className="quick-presets">
+          {quickPresets.map(p => <button key={p.label} className="ctrl-btn" onClick={p.action}>{p.label}</button>)}
+        </div>
+
+        <div className="calendar-toolbar">
+          <button className="cal-nav" onClick={() => shiftMonth(-1)} title="上个月"><ChevronLeft size={17} /></button>
+          <div className="cal-selectors">
+            <select aria-label="年份" value={year} onChange={e => { setYear(Number(e.target.value)); setSelectedDay(1); }}>
+              {Array.from({ length: currentYear - 2013 + 2 }, (_, i) => currentYear + 1 - i).map(y => <option key={y} value={y}>{y} 年</option>)}
+            </select>
+            <select aria-label="月份" value={month} onChange={e => { setMonth(Number(e.target.value)); setSelectedDay(1); }}>
+              {Array.from({ length: 12 }, (_, i) => i).map(m => <option key={m} value={m}>{m + 1} 月</option>)}
+            </select>
+          </div>
+          <button className="cal-nav" onClick={() => shiftMonth(1)} title="下个月"><ChevronRight size={17} /></button>
+        </div>
+
+        <div className="calendar-grid weekday-row">
+          {WEEKDAYS.map(w => <span key={w}>{w}</span>)}
+        </div>
+        <div className="calendar-grid">
+          {cells.map((day, i) => day ? (
+            <button
+              key={i}
+              className={`cal-day ${selectedDay === day ? 'selected' : ''} ${day === now.getUTCDate() && month === now.getUTCMonth() && year === currentYear ? 'today' : ''}`}
+              onClick={() => setSelectedDay(day)}
+              onDoubleClick={() => commitDate(year, month, day, hour)}
+            >{day}</button>
+          ) : <span key={i} />)}
+        </div>
+
+        <div className="calendar-bottom">
+          <div className="calendar-time">
+            <label>UTC 时刻
+              <select value={hour} onChange={e => setHour(Number(e.target.value))}>
+                {Array.from({ length: 24 }, (_, i) => i).map(h => <option key={h} value={h}>{String(h).padStart(2, '0')}:00</option>)}
+              </select>
+            </label>
+          </div>
+          <button className="cal-confirm" onClick={() => commitDate(year, month, selectedDay, hour)}>加载该时刻数据</button>
+        </div>
+
+        <div className="historical-shortcuts">
+          <span>快速跳转年份：</span>
+          {[2015, 2018, 2020, 2022, 2023, 2024, 2025].map(y => (
+            <button key={y} className="ctrl-btn" onClick={() => { setYear(y); setMonth(6); setSelectedDay(15); }}>{y}</button>
+          ))}
+        </div>
+        <p className="modal-note">历史气象数据来自 Open-Meteo ERA5 / IFS（最早 1940 年）；大气化学与海洋历史产品通常自 2022 年起可用。历史日期在粗网格下按需加载。</p>
+      </div>
+    </div>
+  );
+}
+
+interface SettingsModalProps {
+  settings: EarthSettings;
+  state: EarthState;
+  onUpdateSettings: (patch: Partial<EarthSettings>) => void;
+  onUpdateState: (patch: Partial<EarthState>) => void;
+  onClose: () => void;
+  onReset: () => void;
+}
+
+export function SettingsModal({ settings, state, onUpdateSettings, onUpdateState, onClose, onReset }: SettingsModalProps) {
+  return (
+    <div className="modal-backdrop" onMouseDown={e => { if (e.target === e.currentTarget) onClose(); }}>
+      <div className="modal-card modal-settings card" role="dialog" aria-modal="true" aria-label="显示与单位设置">
+        <div className="modal-header">
+          <h2>设置</h2>
+          <button className="modal-close" onClick={onClose} title="关闭"><X size={16} /></button>
+        </div>
+
+        <div className="settings-section">
+          <h3>地图与渲染</h3>
+          <label className="setting-row">
+            <span>底图细节</span>
+            <select value={settings.mapDetail} onChange={e => onUpdateSettings({ mapDetail: e.target.value as EarthSettings['mapDetail'] })}>
+              <option value="auto">自动（缩放时细化）</option>
+              <option value="detailed">始终详细 (50m)</option>
+            </select>
+          </label>
+          <label className="setting-row">
+            <span>流线密度</span>
+            <select value={settings.particleDensity} onChange={e => onUpdateSettings({ particleDensity: e.target.value as EarthSettings['particleDensity'] })}>
+              <option value="low">低（省电）</option>
+              <option value="normal">标准</option>
+              <option value="high">高（精细）</option>
+            </select>
+          </label>
+          <label className="setting-row slider-row">
+            <span>覆膜透明度 <b>{Math.round(settings.overlayOpacity * 100)}%</b></span>
+            <input type="range" min={0.15} max={1} step={0.05} value={settings.overlayOpacity} onChange={e => onUpdateSettings({ overlayOpacity: Number(e.target.value) })} />
+          </label>
+          <label className="setting-row slider-row">
+            <span>动画速度 <b>{settings.playbackSpeed.toFixed(1)}×</b></span>
+            <input type="range" min={0.3} max={2.4} step={0.1} value={settings.playbackSpeed} onChange={e => onUpdateSettings({ playbackSpeed: Number(e.target.value) })} />
+          </label>
+          <div className="setting-toggles">
+            <label><input type="checkbox" checked={settings.showBorders} onChange={e => onUpdateSettings({ showBorders: e.target.checked })} /> 国界线</label>
+            <label><input type="checkbox" checked={settings.showLakes} onChange={e => onUpdateSettings({ showLakes: e.target.checked })} /> 主要湖泊</label>
+            <label><input type="checkbox" checked={settings.autoRotate} onChange={e => onUpdateSettings({ autoRotate: e.target.checked })} /> 自动旋转</label>
+            <label><input type="checkbox" checked={state.hd} onChange={e => onUpdateState({ hd: e.target.checked })} /> 高清数据网格</label>
+          </div>
+        </div>
+
+        <div className="settings-section">
+          <h3>默认单位</h3>
+          <label className="setting-row">
+            <span>风速单位</span>
+            <select value={settings.windUnit} onChange={e => onUpdateSettings({ windUnit: e.target.value as EarthSettings['windUnit'] })}>
+              <option value="km/h">km/h</option><option value="m/s">m/s</option><option value="kn">kn (节)</option><option value="mph">mph</option>
+            </select>
+          </label>
+          <label className="setting-row">
+            <span>温度单位</span>
+            <select value={settings.tempUnit} onChange={e => onUpdateSettings({ tempUnit: e.target.value as EarthSettings['tempUnit'] })}>
+              <option value="°C">摄氏度 (°C)</option><option value="°F">华氏度 (°F)</option><option value="K">开尔文 (K)</option>
+            </select>
+          </label>
+        </div>
+
+        <div className="modal-actions">
+          <button className="ctrl-btn" onClick={onReset}>恢复默认设置</button>
+          <button className="cal-confirm" onClick={onClose}>完成</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function AboutModal({ onClose }: { onClose: () => void }) {
+  return (
+    <div className="modal-backdrop" onMouseDown={e => { if (e.target === e.currentTarget) onClose(); }}>
+      <div className="modal-card modal-about card" role="dialog" aria-modal="true" aria-label="关于 earth">
+        <div className="modal-header">
+          <h2>关于 earth <span className="modal-subtitle">全球风、气象、海洋与大气成分可视化</span></h2>
+          <button className="modal-close" onClick={onClose} title="关闭"><X size={16} /></button>
+        </div>
+        <p className="about-lead">在交互式动态地球上探索由全球数值预报模式、海洋模型和卫星观测生成的风场、气温、湿度、降水、海温、海浪、洋流、大气化学污染物、沙尘、极光、珊瑚白化风险及活跃火点。</p>
+        <div className="about-grid">
+          <div>
+            <h3>数据来源</h3>
+            <ul>
+              <li><b>气象 / 等压面：</b>Open-Meteo Forecast（ECMWF IFS 0.25° / GFS 0.25° best_match）；历史时段自动切换 Historical Archive（ERA5 再分析，0.25°）</li>
+              <li><b>海洋洋流 / 波浪 / 海温：</b>Open-Meteo Marine（Copernicus Marine / MeteoFrance MFWAM / NOAA WAVEWATCH III，cell_selection=sea）</li>
+              <li><b>大气化学 / 颗粒物：</b>Open-Meteo Air Quality（Copernicus CAMS Global，cams_global）</li>
+              <li><b>可见极光：</b>NOAA SWPC OVATION Aurora 1° 实时极光概率</li>
+              <li><b>活跃火点：</b>配置 <code>VITE_NASA_FIRMS_MAP_KEY</code> 后使用 NASA FIRMS VIIRS 375 m 卫星热异常；未配置时使用 NASA EONET v3 实测野火事件（仅较大灾害）</li>
+              <li><b>地理底图：</b>Natural Earth / world-atlas（Public Domain）</li>
+            </ul>
+          </div>
+          <div>
+            <h3>快捷键与交互</h3>
+            <ul>
+              <li><b>拖动画面：</b>旋转地球或平移平面投影</li>
+              <li><b>滚轮 / 双指：</b>缩放地图，双击亦可放大</li>
+              <li><b>点击地图：</b>查看任意坐标气象、海洋与空气质量</li>
+              <li><b>空格：</b>播放 / 暂停流线动画</li>
+              <li><b>← / →：</b>按模式时间步长前后切换</li>
+              <li><b>Shift + ← / →：</b>大步长切换时间</li>
+              <li><b>G / H：</b>网格 / 高清模式</li>
+              <li><b>Esc：</b>关闭弹窗</li>
+            </ul>
+          </div>
+        </div>
+        <div className="about-disclaimer">
+          <p><b>数据质量承诺：</b>全部图层直接取自上述权威数值模式与卫星观测，<b>不使用合成场、气候态或低分辨率种子快照替代</b>；上游失败时界面明确报错并支持重试。所有分块请求必须成功且通过物理量范围校验，缺测格点保持透明而不做空间伪造填充。受公共接口请求体积限制，实际网格分辨率约为 5°–10°（高清模式 5°），低于原站原生 GRIB/NetCDF；湿球温度、风功率密度、珊瑚热应激等派生量由核心变量按物理公式计算。</p>
+          <p>数据遵循各上游许可（Open-Meteo CC BY 4.0、NOAA / NASA 开放数据），仅供科研、教学与可视化参考，不可替代官方气象预警或航海决策。原站由 Cameron Beccario / Nullschool Technologies Inc. 创建。</p>
+        </div>
+        <div className="modal-actions">
+          <a className="footer-btn" href="https://earth.nullschool.net/zh-cn/" target="_blank" rel="noreferrer">访问原站 ↗</a>
+          <button className="cal-confirm" onClick={onClose}>我知道了</button>
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,84 @@
+@import "tailwindcss";
+
+@theme {
+  --color-page: #f2f4f4;
+  --color-panel: #fbfcfc;
+  --color-ink: #161c1f;
+  --color-soft: #4c5a60;
+  --color-line: #cdd6d8;
+  --color-wash: #e6ecee;
+  --color-alert: #a3301c;
+  --font-sans: "Archivo Variable", "Noto Sans SC Variable", "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+
+@layer base {
+  html,
+  body {
+    height: 100%;
+  }
+  body {
+    background: var(--color-page);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.5;
+    font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
+  }
+  button,
+  select,
+  summary,
+  label {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: default;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: #cfdde1;
+  }
+}
+
+.map-surface:focus-visible {
+  outline-offset: -3px;
+}
+
+/* 时间轴：原生 range 盖在自绘刻度上 */
+.time-range {
+  appearance: none;
+  background: transparent;
+  height: 28px;
+  margin: 0;
+  width: 100%;
+  cursor: pointer;
+}
+.time-range::-webkit-slider-runnable-track {
+  background: transparent;
+  height: 28px;
+}
+.time-range::-moz-range-track {
+  background: transparent;
+  height: 28px;
+}
+.time-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 14px;
+  height: 28px;
+  border: 0;
+  background: linear-gradient(var(--color-ink), var(--color-ink)) center / 3px 100% no-repeat;
+}
+.time-range::-moz-range-thumb {
+  width: 14px;
+  height: 28px;
+  border: 0;
+  border-radius: 0;
+  background: linear-gradient(var(--color-ink), var(--color-ink)) center / 3px 100% no-repeat;
+}
+
+.time-range:disabled {
+  visibility: hidden;
+}
