@@ -2,7 +2,7 @@ import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState }
 import { geoGraticule, geoPath } from 'd3-geo';
 import { GEO_DATA, MAJOR_LAKES } from '../data/geo';
 import { sampleVector } from '../services/earthData';
-import { sampleEra5Wind, type Era5WindGrid } from '../services/arcoEra5';
+import { sampleEra5Wind, type Era5ScalarGrid, type Era5WindGrid } from '../services/arcoEra5';
 import { ParticleEngine } from '../rendering/particles';
 import { renderOverlay } from '../rendering/overlayRenderer';
 import type { EarthSettings, EarthState, FirePoint, GeoField, AuroraGrid } from '../types';
@@ -16,6 +16,7 @@ interface EarthViewportProps {
   airField: GeoField | null;
   aurora: AuroraGrid | null;
   era5Wind: Era5WindGrid | null;
+  era5Scalar: Era5ScalarGrid | null;
   fires: FirePoint[];
   onMapClick: (lon: number, lat: number) => void;
   onCenterChange: (center: [number, number]) => void;
@@ -32,7 +33,7 @@ export interface EarthViewportHandle {
 const graticule = geoGraticule().step([15, 15])();
 
 export const EarthViewport = forwardRef<EarthViewportHandle, EarthViewportProps>(function EarthViewport({
-  state, settings, weatherField, marineField, airField, aurora, era5Wind, fires,
+  state, settings, weatherField, marineField, airField, aurora, era5Wind, era5Scalar, fires,
   onMapClick, onCenterChange, onPanChange, onZoomChange, onHoverChange,
 }, ref) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -129,9 +130,10 @@ export const EarthViewport = forwardRef<EarthViewportHandle, EarthViewportProps>
       marine: marineField,
       air: airField,
       aurora,
+      era5Scalar,
       opacity: settings.overlayOpacity,
     });
-  }, [projection, size.width, size.height, globe, state.overlay, state.level, weatherField, marineField, airField, aurora, settings.overlayOpacity]);
+  }, [projection, size.width, size.height, globe, state.overlay, state.level, weatherField, marineField, airField, aurora, era5Scalar, settings.overlayOpacity]);
 
   // Particle animation loop
   useEffect(() => {

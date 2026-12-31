@@ -198,6 +198,9 @@ export function AboutModal({ onClose }: { onClose: () => void }) {
             <h3>数据来源</h3>
             <ul>
               <li><b>气象 / 等压面：</b>Open-Meteo Forecast（ECMWF IFS 0.25° / GFS 0.25° best_match）；历史时段自动切换 Historical Archive（ERA5 再分析，0.25°）</li>
+              <li><b>ERA5 0.25° 模式：</b>Copernicus C3S ERA5（Analysis-Ready, Cloud-Optimized Zarr）。
+                风场与气温、露点、湿度、湿球温度、海平面气压、可降水量、云水量、CAPE、3 小时降水、风功率密度
+                直接读取 0.25° 原始网格；超出再分析可用时段（ERA5T 约滞后 7 天）会明确报错，不会用预报数据冒充</li>
               <li><b>海洋洋流 / 波浪 / 海温：</b>Open-Meteo Marine（Copernicus Marine / MeteoFrance MFWAM / NOAA WAVEWATCH III，cell_selection=sea）</li>
               <li><b>大气化学 / 颗粒物：</b>Open-Meteo Air Quality（Copernicus CAMS Global，cams_global）</li>
               <li><b>可见极光：</b>NOAA SWPC OVATION Aurora 1° 实时极光概率</li>

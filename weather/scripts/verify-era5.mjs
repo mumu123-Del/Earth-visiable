@@ -67,6 +67,6 @@ console.log('ARCO 请求:');
 for (const r of arcoRequests) console.log('  ', r.status, r.len, 'B', r.url);
 console.log('控制台错误:', consoleErrors.length ? consoleErrors.slice(0, 5) : '无');
 
-await page.screenshot({ path: '/home/user/weather/era5-verify.png', fullPage: false });
-console.log('截图: /home/user/weather/era5-verify.png');
+await page.screenshot({ path: '/home/user/era5-verify.png', fullPage: false });
+console.log('截图: /home/user/era5-verify.png');
 await browser.close();

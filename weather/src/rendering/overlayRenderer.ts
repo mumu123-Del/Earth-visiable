@@ -1,3 +1,4 @@
+import { sampleEra5Scalar, type Era5ScalarGrid } from '../services/arcoEra5';
 import { geoEquirectangular, geoPath } from 'd3-geo';
 import { GEO_DATA } from '../data/geo';
 import { getOverlayScalar, OVERLAYS } from '../data/layers';
@@ -54,6 +55,7 @@ export interface OverlayRenderParams {
   marine: GeoField | null;
   air: GeoField | null;
   aurora: AuroraGrid | null;
+  era5Scalar?: Era5ScalarGrid | null;
   opacity: number;
 }
 
@@ -63,7 +65,7 @@ interface GeoProjectionLike {
 }
 
 export function renderOverlay(params: OverlayRenderParams): void {
-  const { canvas, offscreen, projection, width, height, isGlobe, overlay, level, weather, marine, air, aurora, opacity } = params;
+  const { canvas, offscreen, projection, width, height, isGlobe, overlay, level, weather, marine, air, aurora, era5Scalar, opacity } = params;
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
   ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -79,7 +81,9 @@ export function renderOverlay(params: OverlayRenderParams): void {
   const isAurora = overlay === 'aurora';
 
   const field = isMarine ? marine : isAir ? air : isWeather ? weather : null;
-  if (!isAurora && !field) return;
+  // ERA5 0.25° 标量场优先于模式点网格（只在图层确实由 ARCO 提供时）
+  const useEra5 = !isAurora && !!era5Scalar && isWeather;
+  if (!isAurora && !field && !useEra5) return;
 
   const oceanMask = isMarine ? getLandMask() : null;
   const rx = Math.max(180, Math.min(isGlobe ? 350 : 430, Math.round(width / 2.9)));
@@ -99,7 +103,7 @@ export function renderOverlay(params: OverlayRenderParams): void {
   let lons: number[] = [];
   let latStep = 1;
   let lonStep = 1;
-  if (field) {
+  if (field && !useEra5) {
     lats = field.lats;
     lons = field.lons;
     latStep = field.latStep;
@@ -135,6 +139,8 @@ export function renderOverlay(params: OverlayRenderParams): void {
         const ay = Math.max(0, Math.min(179, Math.round(lat + 89.5)));
         value = aurora.values[ay * 360 + ax];
         if (value < 3) continue;
+      } else if (useEra5 && era5Scalar) {
+        value = sampleEra5Scalar(era5Scalar, lon, lat);
       } else if (matrix && lats.length && lons.length) {
         if (isMarine && oceanMask) {
           const mx = Math.round(lon + 180) % 360;

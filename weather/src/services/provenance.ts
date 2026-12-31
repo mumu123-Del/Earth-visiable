@@ -2,6 +2,14 @@ import type { DataProvenance } from '../types';
 
 /** 全部图层均直接来自公开权威模式/观测，不使用任何合成或气候态替代数据。 */
 export const DATA_SOURCES = {
+  arcoEra5: {
+    provider: 'Copernicus C3S ERA5（ARCO）',
+    dataset: 'ERA5 0.25° 逐小时再分析 · 10 m 风场与地面标量',
+    resolution: '0.25° × 0.25°（721 × 1440 全球网格）',
+    url: 'https://cds.climate.copernicus.eu/datasets/reanalysis-era5-single-levels',
+    license: 'Copernicus CDS 许可（CC BY 4.0 衍生）',
+    note: 'ERA5T 为初判数据、未经最终质控；经同源代理读取 Google 公共桶上的 ARCO Zarr，非点查询插值',
+  },
   weatherForecast: {
     provider: 'Open-Meteo Forecast API',
     dataset: 'ECMWF IFS 0.25° / GFS 0.25° (best_match seamless)',

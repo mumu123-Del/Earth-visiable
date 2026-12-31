@@ -62,3 +62,34 @@
   差异主要来自 Open-Meteo 的高程订正与海岸插值，ARCO 为原始网格值。
 - **已知边界**：再分析不是预报，最新只到 ERA5T 的 7 天滞后。
   超出范围时页面显式报错，不会用别的数据源冒充 ERA5。
+
+#### ARCO-ERA5 已接入的图层与变量对照
+
+| 图层（界面名） | ERA5 变量 | 换算 / 派生 | 单次请求量 |
+| --- | --- | --- | --- |
+| 风速（粒子） | `10m_u_component_of_wind` + `10m_v_component_of_wind` | 直接使用，双线性插值 | 2 chunk ≈ 5.1 MB |
+| 气温 | `2m_temperature` | K → °C | 1 chunk ≈ 3.3 MB |
+| 露点 | `2m_dewpoint_temperature` | K → °C | 1 chunk |
+| 湿度 | `2m_temperature` + `2m_dewpoint_temperature` | Magnus 公式推算 | 2 chunk |
+| 湿球温度 | 同上 | Stull (2011) 近似推算 | 2 chunk |
+| 海平面气压 | `mean_sea_level_pressure` | Pa → hPa | 1 chunk |
+| 可降水量 | `total_column_water_vapour` | 直接使用（kg/m² ≡ mm） | 1 chunk |
+| 云水量 | `total_column_cloud_liquid_water` + `total_column_cloud_ice_water` | 两者求和 | 2 chunk |
+| CAPE | `convective_available_potential_energy` | 直接使用 | 1 chunk |
+| 3 小时降水量 | `total_precipitation` | t-2、t-1、t 三小时求和 | 3 chunk |
+| 风功率密度 | `100m_u_component_of_wind` + `100m_v_component_of_wind` | ½ρv³，ρ = 1.225 kg/m³ | 2 chunk |
+
+**未接入（继续使用原数据源，页面上不会混淆）**：UV 指数与痛苦指数（ERA5 无对应量或需额外假设）、
+化学/颗粒物图层（CAMS）、洋流与海浪（Copernicus Marine）、极光（NOAA SWELL）、活跃火点（NASA）。
+
+**数值校验**（2026-12-20 12:00 UTC，与 Open-Meteo 的 ERA5 归档逐点对比）：
+
+| 图层 | 台中 | 伦敦 | 悉尼 |
+| --- | --- | --- | --- |
+| 海平面气压 | Δ=0.00 hPa | Δ=0.28 hPa | Δ=0.02 hPa |
+| 相对湿度（推算） | Δ=1.77 % | Δ=0.23 % | Δ=2.27 % |
+| 气温 | Δ=1.47 °C | Δ=0.33 °C | Δ=1.79 °C |
+| 可降水量 | Δ=1.42 kg/m² | Δ=0.06 kg/m² | Δ=0.21 kg/m² |
+
+气压几乎完全一致，说明网格与单位换算无误；气温/湿度的偏差来自 Open-Meteo 的高程订正与海岸插值
+（ARCO 是原始 0.25° 格点值）。

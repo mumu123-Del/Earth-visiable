@@ -20,6 +20,8 @@ interface ControlMenuProps {
   onSnapshot: () => void;
   onFullscreen: () => void;
   onColorbarHover: (value: number | null) => void;
+  /** 当前图层若来自 ARCO-ERA5，用它覆盖默认的数据源说明 */
+  sourceOverride?: string | null;
 }
 
 function timeStepLabels(mode: ModeId): [string, string, string, string] {
@@ -42,6 +44,7 @@ function formatDisplayDate(iso: string, useLocal: boolean, isNow: boolean): stri
 export function ControlMenu({
   state, settings, progress, onPatch, onModeChange, onUpdateSettings, onStepTime,
   onLocate, onOpenDate, onOpenSettings, onOpenAbout, onShare, onSnapshot, onFullscreen, onColorbarHover,
+  sourceOverride,
 }: ControlMenuProps) {
   const currentMode = MODES.find(m => m.id === state.mode) ?? MODES[0];
   const overlayDef = OVERLAYS[state.overlay];
@@ -101,7 +104,7 @@ export function ControlMenu({
         <div className="menu-row">
           <div className="row-label">来源</div>
           <div className="row-sep" />
-          <div className="menu-field source-field">{overlayDef.source}</div>
+          <div className="menu-field source-field">{sourceOverride ?? overlayDef.source}</div>
         </div>
 
         {/* Color Scale Row */}

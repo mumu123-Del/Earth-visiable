@@ -46,9 +46,10 @@ const CELLS = NY * NX;
 const EPOCH_1900 = Date.UTC(1900, 0, 1);
 const HOUR_MS = 3600_000;
 
-/** 代理基址：默认同源 /arco，可用 VITE_ARCO_BASE 覆盖 */
-export const ARCO_BASE: string =
-  (import.meta.env?.VITE_ARCO_BASE as string | undefined) ?? '/arco';
+/** 代理基址：默认同源 /arco；构建期用 VITE_ARCO_BASE 覆盖，Node 端测试可用 ARCO_BASE 环境变量 */
+const viteEnv = (import.meta as ImportMeta & { env?: Record<string, string | undefined> }).env;
+const nodeEnv = typeof process !== 'undefined' ? process.env?.ARCO_BASE : undefined;
+export const ARCO_BASE: string = viteEnv?.VITE_ARCO_BASE ?? nodeEnv ?? '/arco';
 
 export const ARCO_SOURCE_LABEL =
   'Copernicus ERA5 (ARCO) · 0.25° 网格 · 逐小时 · ECMWF/C3S';
@@ -229,4 +230,256 @@ export function sampleEra5Wind(
   }
 
   return { u, v, speed: Math.hypot(u, v) };
+}
+
+/* =====================================================================
+ * 标量图层（温度 / 气压 / 云水量 / 湿度 / 露点 / 可降水量 / CAPE / 风功率）
+ * ---------------------------------------------------------------------
+ * 每个变量每时刻 = 1 个 chunk（约 3.3 MB），与风场共用同一套解码与网格。
+ * 只做「ERA5 有对应变量」的图层；没有对应变量的（UV 指数、痛苦指数、
+ * 化学与海洋图层）继续走各自原有数据源，不在这里编造。
+ * ===================================================================== */
+
+export interface Era5ScalarGrid {
+  values: Float32Array;
+  unit: string;
+  /** 参与计算的 ERA5 变量 */
+  variables: string[];
+  /** 若是推算量，写明公式来源 */
+  derived?: string;
+  validTime: string;
+  provisional: boolean;
+  source: string;
+}
+
+interface ScalarSpec {
+  vars: string[];
+  unit: string;
+  derived?: string;
+  /** 把若干原始场组合成目标量（输入按 vars 顺序） */
+  combine: (fields: Float32Array[], index: number) => Float32Array;
+}
+
+const K2C = (x: number) => x - 273.15;
+
+/** Magnus 公式：由气温与露点计算相对湿度（%） */
+function rhFromTandTd(tC: Float32Array, tdC: Float32Array): Float32Array {
+  const out = new Float32Array(tC.length);
+  for (let i = 0; i < tC.length; i++) {
+    const t = tC[i];
+    const td = tdC[i];
+    if (!Number.isFinite(t) || !Number.isFinite(td)) { out[i] = NaN; continue; }
+    const e = Math.exp((17.625 * td) / (243.04 + td));
+    const es = Math.exp((17.625 * t) / (243.04 + t));
+    out[i] = Math.max(0, Math.min(100, 100 * (e / es)));
+  }
+  return out;
+}
+
+/** Stull (2011) 湿球温度近似 */
+function wetBulbFromTandRh(tC: Float32Array, rh: Float32Array): Float32Array {
+  const out = new Float32Array(tC.length);
+  for (let i = 0; i < tC.length; i++) {
+    const t = tC[i];
+    const r = rh[i];
+    if (!Number.isFinite(t) || !Number.isFinite(r)) { out[i] = NaN; continue; }
+    out[i] = t * Math.atan(0.151977 * Math.sqrt(r + 8.313659))
+      + Math.atan(t + r) - Math.atan(r - 1.676331)
+      + 0.00391838 * Math.pow(r, 1.5) * Math.atan(0.023101 * r)
+      - 4.686035;
+  }
+  return out;
+}
+
+const kelvinToCelsius = (fields: Float32Array[]): Float32Array => {
+  const src = fields[0];
+  const out = new Float32Array(src.length);
+  for (let i = 0; i < src.length; i++) out[i] = Number.isFinite(src[i]) ? K2C(src[i]) : NaN;
+  return out;
+};
+
+const SCALAR_SPECS: Record<string, ScalarSpec> = {
+  temp: {
+    vars: ['2m_temperature'],
+    unit: '°C',
+    combine: kelvinToCelsius,
+  },
+  dew_point_temp: {
+    vars: ['2m_dewpoint_temperature'],
+    unit: '°C',
+    combine: kelvinToCelsius,
+  },
+  relative_humidity: {
+    vars: ['2m_temperature', '2m_dewpoint_temperature'],
+    unit: '%',
+    derived: '由 ERA5 2 m 气温与露点按 Magnus 公式计算',
+    combine: f => rhFromTandTd(
+      kelvinToCelsius([f[0]]),
+      kelvinToCelsius([f[1]]),
+    ),
+  },
+  wet_bulb_temp: {
+    vars: ['2m_temperature', '2m_dewpoint_temperature'],
+    unit: '°C',
+    derived: '由 ERA5 2 m 气温与露点推算（Stull 2011 近似）',
+    combine: f => wetBulbFromTandRh(
+      kelvinToCelsius([f[0]]),
+      rhFromTandTd(kelvinToCelsius([f[0]]), kelvinToCelsius([f[1]])),
+    ),
+  },
+  mean_sea_level_pressure: {
+    vars: ['mean_sea_level_pressure'],
+    unit: 'hPa',
+    combine: f => {
+      const out = new Float32Array(f[0].length);
+      for (let i = 0; i < out.length; i++) out[i] = Number.isFinite(f[0][i]) ? f[0][i] / 100 : NaN;
+      return out;
+    },
+  },
+  total_precipitable_water: {
+    vars: ['total_column_water_vapour'],
+    unit: 'kg/m²',
+    combine: f => f[0],
+  },
+  total_cloud_water: {
+    vars: ['total_column_cloud_liquid_water', 'total_column_cloud_ice_water'],
+    unit: 'kg/m²',
+    derived: 'ERA5 云液水 + 云冰水柱含量之和',
+    combine: f => {
+      const out = new Float32Array(f[0].length);
+      for (let i = 0; i < out.length; i++) {
+        const a = f[0][i];
+        const b = f[1][i];
+        out[i] = Number.isFinite(a) && Number.isFinite(b) ? a + b : NaN;
+      }
+      return out;
+    },
+  },
+  cape: {
+    vars: ['convective_available_potential_energy'],
+    unit: 'J/kg',
+    combine: f => f[0],
+  },
+  precip_3hr: {
+    vars: ['total_precipitation'],
+    unit: 'mm',
+    derived: 'ERA5 逐小时降水量在 t-2、t-1、t 三小时上求和（3 个 chunk）',
+    combine: f => f[0],
+  },
+  wind_power_density: {
+    vars: ['100m_u_component_of_wind', '100m_v_component_of_wind'],
+    unit: 'W/m²',
+    derived: '由 ERA5 100 m 风场按 ½ρv³ 计算，ρ 取 1.225 kg/m³',
+    combine: f => {
+      const out = new Float32Array(f[0].length);
+      for (let i = 0; i < out.length; i++) {
+        const u = f[0][i];
+        const v = f[1][i];
+        if (!Number.isFinite(u) || !Number.isFinite(v)) { out[i] = NaN; continue; }
+        const speed = Math.hypot(u, v);
+        out[i] = 0.5 * 1.225 * speed ** 3;
+      }
+      return out;
+    },
+  },
+};
+
+/** 该图层能否用 ARCO-ERA5 提供（null = 不支持，调用方应继续用原数据源） */
+export function era5SupportsOverlay(overlay: string, level: string): boolean {
+  if (level !== 'surface') return false;   // 目前只接了单层（地面）变量
+  return overlay in SCALAR_SPECS;
+}
+
+const chunkCache = new Map<string, Float32Array>();
+const CHUNK_CACHE_MAX = 8;
+
+async function fetchVariable(variable: string, index: number, signal?: AbortSignal): Promise<Float32Array> {
+  const key = `${variable}/${index}`;
+  const hit = chunkCache.get(key);
+  if (hit) return hit;
+  const buf = await fetchChunk(`${variable}/${index}.0.0`, signal);
+  const arr = new Float32Array(buf.buffer, buf.byteOffset, CELLS);
+  chunkCache.set(key, arr);
+  if (chunkCache.size > CHUNK_CACHE_MAX) {
+    const oldest = chunkCache.keys().next().value;
+    if (oldest) chunkCache.delete(oldest);
+  }
+  return arr;
+}
+
+/** 取某时刻、某图层的 0.25° 全球标量场；不支持或失败时抛错，由调用方决定如何提示 */
+export async function fetchEra5Scalar(
+  overlay: string,
+  isoTime: string,
+  signal?: AbortSignal,
+): Promise<Era5ScalarGrid> {
+  const spec = SCALAR_SPECS[overlay];
+  if (!spec) throw new Error(`ARCO-ERA5 没有图层 ${overlay} 的对应变量`);
+
+  const avail = await fetchEra5Availability(signal);
+  const targetIso = clampToEra5Range(isoTime, avail);
+  const index = hourIndex(targetIso);
+
+  let fields: Float32Array[];
+  if (overlay === 'precip_3hr') {
+    // 三小时累计：t-2、t-1、t 各取一个 chunk 后求和
+    const parts = await Promise.all(
+      [index - 2, index - 1, index].map(i => fetchVariable(spec.vars[0], i, signal)),
+    );
+    const sum = new Float32Array(CELLS);
+    for (let i = 0; i < CELLS; i++) {
+      const a = parts[0][i], b = parts[1][i], c = parts[2][i];
+      sum[i] = Number.isFinite(a) && Number.isFinite(b) && Number.isFinite(c) ? a + b + c : NaN;
+    }
+    fields = [sum];
+  } else {
+    fields = await Promise.all(spec.vars.map(v => fetchVariable(v, index, signal)));
+  }
+
+  const values = spec.combine(fields, index);
+  let valid = 0;
+  for (let i = 0; i < values.length; i++) if (Number.isFinite(values[i])) valid++;
+  if (valid === 0) {
+    throw new Error(
+      `ARCO 在 ${targetIso} 的 ${spec.vars.join(' / ')} 没有任何有效值，已停止显示该图层而不是画空场。`,
+    );
+  }
+
+  return {
+    values,
+    unit: spec.unit,
+    variables: spec.vars,
+    derived: spec.derived,
+    validTime: targetIso,
+    provisional: isEra5Provisional(targetIso, avail),
+    source: ARCO_SOURCE_LABEL,
+  };
+}
+
+/** 标量场双线性采样（网格与风场相同：lat 90→-90 递减、lon 0→359.75 递增） */
+export function sampleEra5Scalar(grid: Era5ScalarGrid, lon: number, lat: number): number {
+  const y = (90 - lat) / 0.25;
+  const x = (((lon % 360) + 360) % 360) / 0.25;
+
+  let y0 = Math.floor(y);
+  y0 = Math.max(0, Math.min(NY - 2, y0));
+  const y1 = y0 + 1;
+  const fy = Math.max(0, Math.min(1, y - y0));
+
+  const xf = Math.floor(x);
+  const x0 = ((xf % NX) + NX) % NX;
+  const x1 = (x0 + 1) % NX;
+  const fx = Math.max(0, Math.min(1, x - xf));
+
+  const v00 = grid.values[y0 * NX + x0];
+  const v01 = grid.values[y0 * NX + x1];
+  const v10 = grid.values[y1 * NX + x0];
+  const v11 = grid.values[y1 * NX + x1];
+
+  if (Number.isFinite(v00) && Number.isFinite(v01) && Number.isFinite(v10) && Number.isFinite(v11)) {
+    return v00 * (1 - fx) * (1 - fy) + v01 * fx * (1 - fy)
+      + v10 * (1 - fx) * fy + v11 * fx * fy;
+  }
+  const nearest = Math.round(y) * NX + ((Math.round(x) % NX) + NX) % NX;
+  return Number.isFinite(grid.values[nearest]) ? grid.values[nearest] : NaN;
 }

@@ -16,8 +16,9 @@ import type { AuroraGrid, DataProvenance, EarthSettings, EarthState, FirePoint, 
 import { formatCoord } from './data/layers';
 import { loadSettings, loadStateFromHash, saveSettings, serializeStateToHash } from './utils/urlState';
 import {
-  clampToEra5Range, fetchEra5Availability, fetchEra5Wind, maxEra5Time,
-  type Era5Availability, type Era5WindGrid,
+  clampToEra5Range, era5SupportsOverlay, fetchEra5Availability, fetchEra5Scalar,
+  fetchEra5Wind, maxEra5Time,
+  type Era5Availability, type Era5ScalarGrid, type Era5WindGrid,
 } from './services/arcoEra5';
 
 export default function App() {
@@ -32,6 +33,8 @@ export default function App() {
     loadCachedField('air', 12, 'surface', true, new Date().toISOString()));
   const [aurora, setAurora] = useState<AuroraGrid | null>(null);
   const [era5Wind, setEra5Wind] = useState<Era5WindGrid | null>(null);
+  const [era5Scalar, setEra5Scalar] = useState<Era5ScalarGrid | null>(null);
+  const [era5ScalarStatus, setEra5ScalarStatus] = useState<string>('');
   const [era5Status, setEra5Status] = useState<string>('');
   const [fires, setFires] = useState<FirePoint[]>([]);
   const [spotlightData, setSpotlightData] = useState<SpotlightData | null>(null);
@@ -74,6 +77,36 @@ export default function App() {
     })();
     return () => { cancelled = true; controller.abort(); };
   }, [settings.windSource, state.animation, state.isNow, state.timestamp, retryKey]);
+
+  // ---- ARCO-ERA5 标量图层（温度 / 气压 / 云水量 / 湿度 / 露点 / 可降水量 / CAPE / 风功率）----
+  useEffect(() => {
+    const supported = settings.windSource === 'era5'
+      && era5SupportsOverlay(state.overlay, state.level);
+    if (!supported) {
+      setEra5Scalar(null);
+      setEra5ScalarStatus('');
+      return;
+    }
+    const controller = new AbortController();
+    let cancelled = false;
+    (async () => {
+      setEra5ScalarStatus('正在读取 ERA5 标量网格…');
+      try {
+        const avail = await fetchEra5Availability(controller.signal);
+        const target = state.isNow ? maxEra5Time(avail) : state.timestamp;
+        const clamped = clampToEra5Range(target, avail);
+        const grid = await fetchEra5Scalar(state.overlay, clamped, controller.signal);
+        if (cancelled) return;
+        setEra5Scalar(grid);
+        setEra5ScalarStatus('');
+      } catch (err) {
+        if (cancelled || controller.signal.aborted) return;
+        setEra5Scalar(null);
+        setEra5ScalarStatus(err instanceof Error ? err.message : 'ERA5 标量取数失败');
+      }
+    })();
+    return () => { cancelled = true; controller.abort(); };
+  }, [settings.windSource, state.overlay, state.level, state.isNow, state.timestamp, retryKey]);
 
   const [noticeBanner, setNoticeBanner] = useState<string | null>(null);
   const [modal, setModal] = useState<'date' | 'settings' | 'about' | 'satellite' | null>(null);
@@ -415,8 +448,12 @@ export default function App() {
       ? Boolean(marineField?.provenance)
       : Boolean(aurora);
 
-  const activeProvenance: DataProvenance | undefined =
-    state.mode === 'ocean' || state.mode === 'bio' ? marineField?.provenance
+  const era5Active = settings.windSource === 'era5'
+    && (era5Scalar !== null || (state.animation === 'wind' && era5Wind !== null));
+
+  const activeProvenance: DataProvenance | undefined = era5Active
+    ? DATA_SOURCES.arcoEra5
+    : state.mode === 'ocean' || state.mode === 'bio' ? marineField?.provenance
     : state.mode === 'space' ? DATA_SOURCES.aurora
     : state.mode === 'chem' || state.mode === 'particulates' ? airField?.provenance
     : (state.level !== 'surface' ? levelWeather?.provenance : undefined) ?? surfaceWeather?.provenance;
@@ -432,6 +469,7 @@ export default function App() {
         airField={airField}
         aurora={aurora}
         era5Wind={era5Wind}
+        era5Scalar={era5Scalar}
         fires={fires}
         onMapClick={(lon, lat) => patchState({ spotlight: [lon, lat] })}
         onCenterChange={center => patchState({ center })}
@@ -450,9 +488,14 @@ export default function App() {
           {settings.windSource === 'era5' && (
             <span
               className="info-era5"
-              title={era5Wind
-                ? `${era5Wind.source}${era5Wind.provisional ? ' · ERA5T 初判数据（未经最终质控）' : ' · 定稿 ERA5'} · 有效时刻 ${era5Wind.validTime}`
-                : era5Status || 'ERA5'}
+              title={[
+                era5Scalar ? `图层变量：${era5Scalar.variables.join(' + ')}（${era5Scalar.unit}）` : null,
+                era5Scalar?.derived ? `推算方式：${era5Scalar.derived}` : null,
+                era5Wind ? `风场：${era5Wind.source}` : null,
+                (era5Wind ?? era5Scalar)?.provisional ? 'ERA5T 初判数据（未经最终质控）' : '定稿 ERA5',
+                `有效时刻 ${(era5Wind ?? era5Scalar)?.validTime ?? ''}`,
+                era5ScalarStatus || era5Status || null,
+              ].filter(Boolean).join(' · ')}
             >
               ERA5 0.25°{era5Wind?.provisional ? ' · 初判' : ''}
             </span>
@@ -497,6 +540,9 @@ export default function App() {
             state={state}
             settings={settings}
             progress={progress}
+            sourceOverride={era5Active
+              ? `Copernicus ERA5（ARCO）· 0.25° 逐小时${era5Scalar ? ` · ${era5Scalar.variables.join(' + ')}${era5Scalar.derived ? '（' + era5Scalar.derived + '）' : ''}` : ''}`
+              : null}
             onPatch={patchState}
             onModeChange={handleModeChange}
             onUpdateSettings={patchSettings}
