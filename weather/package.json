@@ -6,13 +6,17 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "serve": "node proxy/serve.mjs",
+    "arco-proxy": "node proxy/arco-proxy.mjs",
+    "verify:era5": "node scripts/verify-era5.mjs"
   },
   "dependencies": {
     "clsx": "2.1.1",
     "d3-geo": "^3.1.2",
     "d3-geo-projection": "^4.0.1",
     "lucide-react": "^1.98.0",
+    "numcodecs": "^0.3.2",
     "react": "19.2.6",
     "react-dom": "19.2.6",
     "tailwind-merge": "3.4.0",

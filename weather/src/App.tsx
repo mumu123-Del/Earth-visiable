@@ -15,6 +15,10 @@ import { DATA_SOURCES } from './services/provenance';
 import type { AuroraGrid, DataProvenance, EarthSettings, EarthState, FirePoint, GeoField, ModeId, SpotlightData } from './types';
 import { formatCoord } from './data/layers';
 import { loadSettings, loadStateFromHash, saveSettings, serializeStateToHash } from './utils/urlState';
+import {
+  clampToEra5Range, fetchEra5Availability, fetchEra5Wind, maxEra5Time,
+  type Era5Availability, type Era5WindGrid,
+} from './services/arcoEra5';
 
 export default function App() {
   const [state, setState] = useState<EarthState>(() => loadStateFromHash());
@@ -27,11 +31,50 @@ export default function App() {
   const [airField, setAirField] = useState<GeoField | null>(() =>
     loadCachedField('air', 12, 'surface', true, new Date().toISOString()));
   const [aurora, setAurora] = useState<AuroraGrid | null>(null);
+  const [era5Wind, setEra5Wind] = useState<Era5WindGrid | null>(null);
+  const [era5Status, setEra5Status] = useState<string>('');
   const [fires, setFires] = useState<FirePoint[]>([]);
   const [spotlightData, setSpotlightData] = useState<SpotlightData | null>(null);
   const [spotlightLoading, setSpotlightLoading] = useState(false);
   const [progress, setProgress] = useState<{ value: number; status: string; error?: string }>({ value: 0.14, status: '正在连接全球模式数据…' });
   const [retryKey, setRetryKey] = useState(0);
+
+  // ---- ARCO-ERA5 0.25° 风场（再分析，逐小时全球网格）----
+  useEffect(() => {
+    if (settings.windSource !== 'era5' || state.animation !== 'wind') {
+      setEra5Wind(null);
+      setEra5Status('');
+      return;
+    }
+    const controller = new AbortController();
+    let cancelled = false;
+    (async () => {
+      setEra5Status('正在读取 ERA5 再分析网格…');
+      try {
+        const avail: Era5Availability = await fetchEra5Availability(controller.signal);
+        const target = state.isNow ? maxEra5Time(avail) : state.timestamp;
+        const clamped = clampToEra5Range(target, avail);
+        if (!state.isNow && Date.parse(clamped) !== Date.parse(state.timestamp)) {
+          // 超出再分析范围：把时间轴挪到最新可用整点，并明确告知
+          setNoticeBanner(
+            `ERA5 再分析只到 ${avail.provisionalStop}（ERA5T 初判），已自动切换到 ${clamped.slice(0, 16).replace('T', ' ')} UTC。`
+          );
+          setState(prev => ({ ...prev, isNow: false, timestamp: clamped }));
+        }
+        const grid = await fetchEra5Wind(clamped, controller.signal);
+        if (cancelled) return;
+        setEra5Wind(grid);
+        setEra5Status('');
+      } catch (err) {
+        if (cancelled || controller.signal.aborted) return;
+        setEra5Wind(null);
+        setEra5Status(err instanceof Error ? err.message : 'ERA5 取数失败');
+        setProgress(p => ({ ...p, error: err instanceof Error ? err.message : 'ERA5 取数失败' }));
+      }
+    })();
+    return () => { cancelled = true; controller.abort(); };
+  }, [settings.windSource, state.animation, state.isNow, state.timestamp, retryKey]);
+
   const [noticeBanner, setNoticeBanner] = useState<string | null>(null);
   const [modal, setModal] = useState<'date' | 'settings' | 'about' | 'satellite' | null>(null);
   const [hoverCoords, setHoverCoords] = useState<[number, number] | null>(null);
@@ -388,6 +431,7 @@ export default function App() {
         marineField={marineField}
         airField={airField}
         aurora={aurora}
+        era5Wind={era5Wind}
         fires={fires}
         onMapClick={(lon, lat) => patchState({ spotlight: [lon, lat] })}
         onCenterChange={center => patchState({ center })}
@@ -403,6 +447,16 @@ export default function App() {
             <span>{state.isNow ? new Date().toLocaleDateString('zh-CN', { timeZone: settings.useLocalTime ? undefined : 'UTC' }).replace(/\//g, '-') : (settings.useLocalTime ? new Date(state.timestamp).toLocaleString('zh-CN', { hour12: false }).replace(/\//g, '-') : `${state.timestamp.slice(0, 16).replace('T', ' ')} UTC`)}</span>
             <span className="info-live-dot" data-live={isLive ? '1' : '0'} title={isLive ? '实时模式数据' : '数据加载中或参考场'} />
           </button>
+          {settings.windSource === 'era5' && (
+            <span
+              className="info-era5"
+              title={era5Wind
+                ? `${era5Wind.source}${era5Wind.provisional ? ' · ERA5T 初判数据（未经最终质控）' : ' · 定稿 ERA5'} · 有效时刻 ${era5Wind.validTime}`
+                : era5Status || 'ERA5'}
+            >
+              ERA5 0.25°{era5Wind?.provisional ? ' · 初判' : ''}
+            </span>
+          )}
           <button className="info-satellite" onClick={() => setModal('satellite')} title="查看国家卫星气象中心 FY-4B 实况云图">风云卫星云图</button>
           <span className="info-sep" />
           <div className="info-overlay">

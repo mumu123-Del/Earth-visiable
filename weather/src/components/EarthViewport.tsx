@@ -2,6 +2,7 @@ import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState }
 import { geoGraticule, geoPath } from 'd3-geo';
 import { GEO_DATA, MAJOR_LAKES } from '../data/geo';
 import { sampleVector } from '../services/earthData';
+import { sampleEra5Wind, type Era5WindGrid } from '../services/arcoEra5';
 import { ParticleEngine } from '../rendering/particles';
 import { renderOverlay } from '../rendering/overlayRenderer';
 import type { EarthSettings, EarthState, FirePoint, GeoField, AuroraGrid } from '../types';
@@ -14,6 +15,7 @@ interface EarthViewportProps {
   marineField: GeoField | null;
   airField: GeoField | null;
   aurora: AuroraGrid | null;
+  era5Wind: Era5WindGrid | null;
   fires: FirePoint[];
   onMapClick: (lon: number, lat: number) => void;
   onCenterChange: (center: [number, number]) => void;
@@ -30,7 +32,7 @@ export interface EarthViewportHandle {
 const graticule = geoGraticule().step([15, 15])();
 
 export const EarthViewport = forwardRef<EarthViewportHandle, EarthViewportProps>(function EarthViewport({
-  state, settings, weatherField, marineField, airField, aurora, fires,
+  state, settings, weatherField, marineField, airField, aurora, era5Wind, fires,
   onMapClick, onCenterChange, onPanChange, onZoomChange, onHoverChange,
 }, ref) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -45,8 +47,8 @@ export const EarthViewport = forwardRef<EarthViewportHandle, EarthViewportProps>
     startX: number; startY: number; startCenter: [number, number]; startPan: [number, number];
     moved: boolean; pinchDist?: number; pinchZoom?: number;
   } | null>(null);
-  const stateRef = useRef({ state, settings, weatherField, marineField, airField, aurora });
-  stateRef.current = { state, settings, weatherField, marineField, airField, aurora };
+  const stateRef = useRef({ state, settings, weatherField, marineField, airField, aurora, era5Wind });
+  stateRef.current = { state, settings, weatherField, marineField, airField, aurora, era5Wind };
 
   useEffect(() => {
     const el = containerRef.current;
@@ -153,7 +155,14 @@ export const EarthViewport = forwardRef<EarthViewportHandle, EarthViewportProps>
             height: size.height,
             animation: s.state.animation,
             level: s.state.level,
-            getVector: (lon, lat, anim, level) => sampleVector(activeField, lon, lat, anim, level),
+            getVector: (lon, lat, anim, level) => {
+              // ERA5 0.25° 网格优先（双线性插值），其余动画/图层仍用模式点网格
+              if (anim === 'wind' && s.era5Wind) {
+                const { u, v, speed } = sampleEra5Wind(s.era5Wind, lon, lat);
+                return { u, v, scalar: speed };
+              }
+              return sampleVector(activeField, lon, lat, anim, level);
+            },
             getColorBucket: (scalar, anim) => {
               if (anim === 'currents') return Math.max(0, Math.min(8, Math.floor(scalar * 7.2)));
               if (anim === 'primary_waves') return Math.max(0, Math.min(8, Math.floor((scalar - 4) * 0.8)));

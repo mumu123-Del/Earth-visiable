@@ -32,6 +32,27 @@ npm run dev
 
 `npm run build` 生成单文件 `dist/index.html`（`vite-plugin-singlefile`），可直接静态托管。
 
+风场有两个数据源，界面上「ERA5 0.25°」按钮切换：
+
+| 数据源 | 网格 | 覆盖时段 | 取数 |
+| --- | --- | --- | --- |
+| Open-Meteo（ECMWF IFS / GFS / ERA5） | 5° / 10° 点网格 | 实时与预报 | 点查询 API，分块并发 |
+| **Copernicus ERA5 (ARCO)** | **0.25° 真网格** | 1940 → ERA5T 最新（约 7 天滞后） | Zarr chunk，全球 2 个请求 |
+
+ARCO-ERA5 所在的 Google 公共桶没有 CORS 头，必须经代理：
+
+```bash
+npm run serve        # 静态 dist + 同源 /arco 代理（开发/自预览）
+npm run arco-proxy   # 只跑代理（8001 端口）
+```
+
+生产部署用 `proxy/worker.js`（Cloudflare Worker）：
+
+```bash
+wrangler deploy proxy/worker.js --name arco-era5-proxy
+VITE_ARCO_BASE=https://arco-era5-proxy.<账号>.workers.dev npm run build
+```
+
 ### aerosol（Next.js + PostgreSQL）
 
 ```bash

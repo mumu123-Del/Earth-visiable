@@ -142,6 +142,13 @@ export function ControlMenu({
               {state.animationEnabled ? <Pause size={13} /> : <Play size={13} />}
             </button>
             <button className={`ctrl-btn ${state.hd ? 'selected' : ''}`} onClick={() => onPatch({ hd: !state.hd })} title="切换高清数据网格与地图细节">高清</button>
+            <button
+              className={`ctrl-btn ${settings.windSource === 'era5' ? 'selected' : ''}`}
+              onClick={() => onUpdateSettings({ windSource: settings.windSource === 'era5' ? 'model' : 'era5' })}
+              title={settings.windSource === 'era5'
+                ? '当前风场来自 Copernicus ERA5（ARCO）0.25° 再分析网格，点击切回 Open-Meteo 模式数据'
+                : '当前风场来自 Open-Meteo 模式点网格（5°/10°），点击切换到 ERA5 0.25° 再分析网格'}
+            >ERA5 0.25°</button>
             <button className="ctrl-btn icon-only" onClick={onLocate} title="飞往我的当前位置"><Crosshair size={14} /></button>
           </div>
         </div>

@@ -44,6 +44,8 @@ export interface EarthSettings {
   showLakes: boolean;
   autoRotate: boolean;
   windUnit: 'km/h' | 'm/s' | 'kn' | 'mph';
+  /** 风场数据源：model = Open-Meteo 模式点网格，era5 = ARCO-ERA5 0.25° 再分析 */
+  windSource: 'model' | 'era5';
   tempUnit: '°C' | '°F' | 'K';
   cursorCoords: [number, number] | null;
 }

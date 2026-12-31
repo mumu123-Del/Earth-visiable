@@ -43,3 +43,22 @@
 ## 引用与免责
 
 数据归属各原始机构（ECMWF、Copernicus/CAMS、Copernicus Marine、MeteoFrance、NOAA、NASA GMAO、AERONET PIs、NASA FIRMS/EONET），使用时请遵守各自引用要求。可视化结果仅供科研、教学与参考，不可替代官方预警、航空或航海决策。
+
+### ARCO-ERA5（Copernicus ERA5 再分析，0.25° 逐小时全球网格）
+
+- **来源**：Copernicus Climate Change Service (C3S) ERA5，Analysis-Ready Cloud-Optimized 版本
+- **托管**：Google 公共数据集 `gs://gcp-public-data-arco-era5/ar/full_37-1h-0p25deg-chunk-1.zarr-v3`
+- **分辨率**：0.25° × 0.25°（721 × 1440 全球网格），逐小时，10 m 风场 U/V
+- **覆盖**：1940-01-01 起；定稿 ERA5 至 `valid_time_stop`（实测 2026-09-30），
+  初判 ERA5T 至 `valid_time_stop_era5t`（实测 2026-12-25）。页面上以「初判」徽标区分，绝不把 ERA5T 说成定稿数据。
+- **取数方式**：Zarr v2 chunk（blosc + lz4 + byte-shuffle，float32）。
+  一个 chunk = 全球一整层，因此「全球 0.25° 风场」= 2 个请求（u、v 各一，合计约 6.7 MB），
+  而不是点查询 API 的数千个请求。
+- **跨域限制**：该 GCS 桶**不返回 `Access-Control-Allow-Origin`**（GET 与 OPTIONS 预检均实测确认），
+  浏览器无法直连。因此页面通过同源 `/arco/*` 代理取数：
+  开发/自托管用 `weather/proxy/serve.mjs`，生产用 `weather/proxy/worker.js`（Cloudflare Worker）。
+- **交叉验证**：与 Open-Meteo 的 ERA5 归档逐点比对（2026-12-20 12:00 UTC）：
+  台中 Δ=0.04 m/s、伦敦 Δ=0.03 m/s、旧金山 Δ=0.77 m/s、悉尼 Δ=2.56 m/s。
+  差异主要来自 Open-Meteo 的高程订正与海岸插值，ARCO 为原始网格值。
+- **已知边界**：再分析不是预报，最新只到 ERA5T 的 7 天滞后。
+  超出范围时页面显式报错，不会用别的数据源冒充 ERA5。

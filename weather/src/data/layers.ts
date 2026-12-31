@@ -232,6 +232,7 @@ export const DEFAULT_SETTINGS: EarthSettings = {
   showLakes: true,
   autoRotate: false,
   windUnit: 'km/h',
+  windSource: 'model',
   tempUnit: '°C',
   cursorCoords: null,
 };

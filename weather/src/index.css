@@ -259,3 +259,15 @@ a:hover { color: #fff; }
   .about-grid { grid-template-columns: 1fr; gap: 10px; }
   .setting-toggles { grid-template-columns: 1fr; }
 }
+
+/* ERA5 数据源徽标（信息栏） */
+.info-era5 {
+  font-size: 11px;
+  letter-spacing: .3px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(120, 200, 255, .45);
+  color: #9fd8ff;
+  background: rgba(30, 90, 140, .22);
+  white-space: nowrap;
+}
