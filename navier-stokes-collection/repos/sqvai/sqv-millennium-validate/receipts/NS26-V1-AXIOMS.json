@@ -1,0 +1,17 @@
+{
+  "schema": "sqv.math.audit.receipt.v1",
+  "gate": "NS26-V1-AXIOMS",
+  "status": "PASS",
+  "started_unix": 1789631392,
+  "ended_unix": 1789631396,
+  "elapsed_seconds": 4,
+  "command": "lake env lean SQV_AxiomAudit.lean",
+  "workdir": "/home/johnharris/workspace/sqv-millennium-validate/upstream/NavierStokesAndEuler",
+  "exit_code": 0,
+  "git_sha": "f9e8bc5b38b6e212696e8a30e3e91517af887bbd",
+  "git_dirty": false,
+  "lean_toolchain": "leanprover/lean4:v4.34.0-rc2",
+  "lake_manifest_sha256": "5ec1dc8e009008d0efb9601cd38f6ba54e753fd538b0e5f8c3e6c5ec72ee1e09",
+  "stdout_sha256": "25c62a59b11b1c17fdec5eb556ac3502ee840aa7582e0ecbd45d841ee623af81",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

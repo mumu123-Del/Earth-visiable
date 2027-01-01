@@ -1,0 +1,122 @@
+{
+  "schema": "theorem-1-1-verification-provenance/1",
+  "captured_at": "2026-09-10T01:40:19.784368+00:00",
+  "source_commit": "8937a8f4cbc7abaab5e9e97d1cc7f5d2319d9538",
+  "tracked_source_changes": "",
+  "tool_revisions": {
+    "Comparator": "19e111e2141cf333c7daff0f64c5f24acc91dd2e",
+    "lean4export": "cacf989bd75f608700820f6afc595f32e7a99a4d",
+    "nanoda": "4c544ed4099c8227f07d5de77ad1e69fb0740a27",
+    "landrun": "811cfff51ceaf3d9843708aa6d22e9b84ccac8b4"
+  },
+  "tool_sha256": {
+    "lean": "e8baaa71855a616dc351028f3ad2200051b0671f423a1696a100e809302d5550",
+    "lake": "6f53827dab18010d6c690d14c8401cacabc1db958edb3552a877ed4cf1dd995d",
+    "comparator": "514de8d2acbd6e0102575cd2c575e336b7c4a40daf3ae66abe97cef5e1e6b02a",
+    "lean4export": "4fa9e14cada304109e85da5048bcd411cf781a03539b3e50953e5c537074bd9e",
+    "nanoda": "3543b22e08fb1ce763d862f72bfdc89a63ef3f75dea379f822cfcee1fc0f4f9b",
+    "landrun": "e749bc30c0d26b279346fc93e23d0fa8a9f37dac8bd0640d2a1058f0ec14d66b"
+  },
+  "toolchain": "leanprover/lean4:v4.34.0-rc2",
+  "inputs": {
+    "Theorem11.lean": "96091b962a1b5722e6cebe3e0c94ecc4e6e9647c0843a5cb6282ac5d360f9a0d",
+    "Theorem11Verification.lean": "35c7034d3537c58f8f035ceff9e3f5691f72abe5742e19a00eab3181d54ccce5",
+    "freeze.json": "4da0e95366e8763ca464a1df6b196e9642a6fcb3c00dc82d5d291d196119944e",
+    "positive.json": "4d9f15b5f10a58dfa6c749a6c6026f548e3e6f864cb11de632dacbbbc1490992",
+    "Theorem11Unproved.lean": "677338e084a21cfb0601bd543337013e4864bf50b86bb76d97699de59b880269",
+    "unproved.json": "75471d660b80c27cc0d47ccba4b71793eb25f803ae8c52c7566f9c1a36c4ead4",
+    "Theorem11Weaker.lean": "e417647d51e58e5896ca08bff65ea8979b7d22c45287b7630108dbae26aaadef",
+    "weaker.json": "6b8a2fbb7bc0f8584da16a083d9d2eefe7f8f9d4c1a22e7e179b3c320b6cdeeb"
+  },
+  "runs": {
+    "positive": {
+      "raw_log_sha256": "24770f05927bf0a21352a02f42cfa9bc9807e1effd5925112eea3f25b4abe190",
+      "exit_code": 0,
+      "started_at": "2026-09-10T01:20:50Z",
+      "completed_at": "2026-09-10T01:36:17Z",
+      "published_log_sha256": "5f75bbf2252a843511aff21e8a5c3c969892e29f81b2f0a148921f3011d30fdc"
+    },
+    "weaker": {
+      "raw_log_sha256": "3825f09d040f2219fb6ac1838bf5f3a8c5855e3012f9e09876df6823cbe95c67",
+      "exit_code": 1,
+      "started_at": "2026-09-10T01:36:17Z",
+      "completed_at": "2026-09-10T01:38:49Z",
+      "published_log_sha256": "b01563ba4716781f1b31d8428b57fd62d4ba0af3c4b49e21ab2b267a9cc2aff0"
+    },
+    "unproved": {
+      "raw_log_sha256": "27a126beea56b25d8f11293e4d6366c41b76f9cb9c9250776f44a610a7baa116",
+      "exit_code": 1,
+      "started_at": "2026-09-10T01:38:49Z",
+      "completed_at": "2026-09-10T01:39:37Z",
+      "published_log_sha256": "d74f05846b27de02650b84275f48ce4359a6b8b79fb64ca52bec9d2a03463649"
+    }
+  },
+  "compiled_modules": {
+    "Theorem11Verification": {
+      "source_sha256": "35c7034d3537c58f8f035ceff9e3f5691f72abe5742e19a00eab3181d54ccce5",
+      "olean_sha256": "f749ae77415c4715af4698817410d52ec7fd2a2f2e067f783962d3189596e117"
+    },
+    "Theorem11Weaker": {
+      "source_sha256": "e417647d51e58e5896ca08bff65ea8979b7d22c45287b7630108dbae26aaadef",
+      "olean_sha256": "7d7bbaee88634834d3ea50b908d46cae0b4e906cbf56e6522494bcede5502ca4"
+    },
+    "Theorem11Unproved": {
+      "source_sha256": "677338e084a21cfb0601bd543337013e4864bf50b86bb76d97699de59b880269",
+      "olean_sha256": "8a9595e27052a934ea4534ed281ec1276a8583a78c80304a946ec6a652c5bfb8"
+    }
+  },
+  "source_matches": {
+    "NavierStokes/R3/ProblemStatement.lean": {
+      "original_sha256": "8b0a28b3b93fb8dfcf967d0082a5a2829a5e5f079de6662c846417057b0856d7",
+      "check_copy_sha256": "8b0a28b3b93fb8dfcf967d0082a5a2829a5e5f079de6662c846417057b0856d7"
+    },
+    "NavierStokes/ProblemStatement.lean": {
+      "original_sha256": "d2f5cdf24a060acd41011b50492e89058991965e18d2cb797c58d915f95af633",
+      "check_copy_sha256": "d2f5cdf24a060acd41011b50492e89058991965e18d2cb797c58d915f95af633"
+    },
+    "NavierStokes/R3/CompactEnergy.lean": {
+      "original_sha256": "5f6b0e17cd55b82672d52d04de70a973d74ee483316a5fe993aee7ccdb9ac71e",
+      "check_copy_sha256": "5f6b0e17cd55b82672d52d04de70a973d74ee483316a5fe993aee7ccdb9ac71e"
+    },
+    "NavierStokes/R3/WholeSpaceUniqueness.lean": {
+      "original_sha256": "c5db96b5a524d852cecc34947be821e1ccab983febdb3fd71f398cabf5e46dcf",
+      "check_copy_sha256": "c5db96b5a524d852cecc34947be821e1ccab983febdb3fd71f398cabf5e46dcf"
+    },
+    "NavierStokes/R3ActualCandidate.lean": {
+      "original_sha256": "4f4d09f05a6cad9cdeb52b3be2f3e8b365c83db89df5e79bbc5970e82106308b",
+      "check_copy_sha256": "4f4d09f05a6cad9cdeb52b3be2f3e8b365c83db89df5e79bbc5970e82106308b"
+    },
+    "NavierStokes/R3CompactCandidate.lean": {
+      "original_sha256": "5831f975030543c5b670ee3b0ed116222848725df7b14892ba4d6592a47ae5f0",
+      "check_copy_sha256": "5831f975030543c5b670ee3b0ed116222848725df7b14892ba4d6592a47ae5f0"
+    },
+    "NavierStokes/ActualCandidateAssembly.lean": {
+      "original_sha256": "bba2f74a938039caec486ca6a35576efd21e6fe35c1ba695e4d21609d89b8a94",
+      "check_copy_sha256": "bba2f74a938039caec486ca6a35576efd21e6fe35c1ba695e4d21609d89b8a94"
+    },
+    "lakefile.toml": {
+      "original_sha256": "97b2804da5b9a2cd0aaf44ce42b7c39e9947beff9d2ac01a11e0d3d867af1c09",
+      "check_copy_sha256": "97b2804da5b9a2cd0aaf44ce42b7c39e9947beff9d2ac01a11e0d3d867af1c09"
+    },
+    "lake-manifest.json": {
+      "original_sha256": "5ec1dc8e009008d0efb9601cd38f6ba54e753fd538b0e5f8c3e6c5ec72ee1e09",
+      "check_copy_sha256": "5ec1dc8e009008d0efb9601cd38f6ba54e753fd538b0e5f8c3e6c5ec72ee1e09"
+    }
+  },
+  "reference_module": {
+    "source_sha256": "96091b962a1b5722e6cebe3e0c94ecc4e6e9647c0843a5cb6282ac5d360f9a0d",
+    "olean_sha256": "ded59395a67f925a7610340a1244ffb7b9c27e94f90a884e5e09f2bcd14bf44f"
+  },
+  "launch_script_sha256": "32ddf61a0384d6445cbeca36aadf980cd6cbc124b06f42be9814bb8518cd11b6",
+  "execution_conditions": {
+    "account": "nonprivileged",
+    "systemd_restriction": "RestrictAddressFamilies=~AF_UNIX",
+    "new_extension_compiled_during_run": true,
+    "upstream_dependencies": "Copied prebuilt project artifacts and shared trusted dependency cache; no clean operating-system or toolchain rebuild.",
+    "timestamps": "Reported by the retained host logs; not independently attested."
+  },
+  "paper": {
+    "url": "https://cdn.openai.com/pdf/32d9f210-8b73-45e0-91bc-82a30aef8a9a/navier-stokes.pdf",
+    "sha256": "0e779481c4da40bd28d1e642e1d8ca57447d129610df28dfa5a11e9af8ae228f"
+  }
+}

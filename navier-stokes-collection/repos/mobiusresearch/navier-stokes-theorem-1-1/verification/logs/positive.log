@@ -1,0 +1,25 @@
+BEGIN_2026-09-10T01:20:50Z
+uid=1000(verification-user) gid=1000(verification-user) groups=1000(verification-user)
+Running as unit: theorem11-positive-20260910.service; invocation ID: d583092a35c14ef5a0044074b390fd15
+Building ComparatorChallenges.Theorem11
+⚠ [2614/2614] Built ComparatorChallenges.Theorem11 (7.4s)
+warning: ComparatorChallenges/Theorem11.lean:6:8: declaration uses `sorry`
+Build completed successfully (2614 jobs).
+Exporting #[Nat, String, String.mk, Char, Quot, Quot.mk, Quot.lift, Quot.ind, Theorem11Verification.theorem_1_1, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce] from ComparatorChallenges.Theorem11
+Building NavierStokes.Theorem11Verification
+ℹ [9338/9338] Built NavierStokes.Theorem11Verification (18s)
+info: NavierStokes/Theorem11Verification.lean:340:0: 'Theorem11Verification.theorem_1_1' depends on axioms: [propext, Classical.choice, Quot.sound]
+Build completed successfully (9338 jobs).
+Exporting #[Nat, String, String.mk, Char, Quot, Quot.mk, Quot.lift, Quot.ind, Theorem11Verification.theorem_1_1, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce] from NavierStokes.Theorem11Verification
+Running nanoda kernel on solution
+nanoda kernel accepts the solution
+Running Lean default kernel on solution.
+Lean default kernel accepts the solution
+Your solution is okay!
+          Finished with result: success
+Main processes terminated with: code=exited, status=0/SUCCESS
+               Service runtime: 15min 26.546s
+             CPU time consumed: 15min 26.552s
+                   Memory peak: 7.8G (swap: 0B)
+END_2026-09-10T01:36:17Z
+EXIT_STATUS=0

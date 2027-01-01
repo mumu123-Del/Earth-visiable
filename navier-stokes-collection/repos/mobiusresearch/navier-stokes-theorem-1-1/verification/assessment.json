@@ -1,0 +1,29 @@
+{
+  "schema": "theorem-1-1-assessment/1",
+  "source_commit": "8937a8f4cbc7abaab5e9e97d1cc7f5d2319d9538",
+  "freeze_sha256": "4da0e95366e8763ca464a1df6b196e9642a6fcb3c00dc82d5d291d196119944e",
+  "results": [
+    {
+      "case": "positive",
+      "declaration": "Theorem11Verification.theorem_1_1",
+      "outcome": "recorded_two_kernel_acceptance",
+      "log_sha256": "5f75bbf2252a843511aff21e8a5c3c969892e29f81b2f0a148921f3011d30fdc",
+      "exit_code": 0
+    },
+    {
+      "case": "weaker",
+      "declaration": "Theorem11Verification.theorem_1_1",
+      "outcome": "recorded_expected_rejection",
+      "log_sha256": "b01563ba4716781f1b31d8428b57fd62d4ba0af3c4b49e21ab2b267a9cc2aff0",
+      "exit_code": 1
+    },
+    {
+      "case": "unproved",
+      "declaration": "Theorem11Verification.theorem_1_1",
+      "outcome": "recorded_expected_rejection",
+      "log_sha256": "d74f05846b27de02650b84275f48ce4359a6b8b79fb64ca52bec9d2a03463649",
+      "exit_code": 1
+    }
+  ],
+  "scope": "Artifact integrity and recorded execution assessment; not a new proof-kernel execution or a prose-equivalence proof."
+}

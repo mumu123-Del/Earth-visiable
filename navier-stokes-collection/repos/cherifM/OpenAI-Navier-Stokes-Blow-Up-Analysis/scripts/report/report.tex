@@ -1,0 +1,107 @@
+% report.tex — body document (no title page; cover merged separately)
+\documentclass[11pt,a4paper]{article}
+
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{geometry}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{adjustbox}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{fancyhdr}
+
+\geometry{a4paper, top=2.6cm, bottom=2.5cm, left=2.5cm, right=2.5cm}
+\setlength{\headheight}{14pt}
+
+\definecolor{navy}{HTML}{1E3A5F}
+\definecolor{tealc}{HTML}{2D7F6F}
+
+\usepackage[numbers,sort&compress]{natbib}
+\bibliographystyle{unsrtnat}
+
+\usepackage[
+    colorlinks=true,
+    linkcolor=navy,
+    citecolor=tealc,
+    urlcolor=navy,
+    bookmarks=true,
+    bookmarksnumbered=true,
+    unicode=true
+]{hyperref}
+
+\graphicspath{{figures/}}
+
+\widowpenalty=10000
+\clubpenalty=10000
+\emergencystretch=1.5em
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\itshape An Analytical Concentrating-Vortex Model}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+
+\newcommand{\uth}{u_{\theta}}
+\newcommand{\om}{\boldsymbol{\omega}}
+
+\hypersetup{
+    pdftitle={An Analytical Concentrating-Vortex Model Inspired by Finite-Time Navier-Stokes Blow-Up Constructions},
+    pdfauthor={Z.ai},
+    pdfsubject={Reduced analytical vortex model, manufactured Navier-Stokes solutions},
+    pdfkeywords={Navier-Stokes, vortex, manufactured solutions, blow-up, Lamb-Oseen}
+}
+
+\begin{document}
+
+\tableofcontents
+\newpage
+
+\input{s1_intro}
+\input{s2_forced_ns}
+\input{s3_model}
+\input{s4_forcing}
+\input{s5_diagnostics}
+\input{s6_lamb_oseen}
+\input{s7_verification}
+\input{s8_results}
+\input{s9_conclusions}
+
+\begin{thebibliography}{9}\label{sec:refs}
+
+\bibitem{Lamb1932}
+Lamb, H., \emph{Hydrodynamics}, 6th ed., Cambridge University Press, 1932.
+
+\bibitem{Saffman1992}
+Saffman, P.~G., \emph{Vortex Dynamics}, Cambridge Monographs on Mechanics and
+Applied Mathematics, Cambridge University Press, 1992.
+
+\bibitem{BKM1984}
+Beale, J.~T., Kato, T., and Majda, A., Remarks on the breakdown of smooth
+solutions for the 3-D Euler equations, \emph{Communications in Mathematical
+Physics}, 94(1):61--66, 1984.
+
+\bibitem{Roache2002}
+Roache, P.~J., Code verification by the Method of Manufactured Solutions,
+\emph{Journal of Fluids Engineering}, 124(1):4--10, 2002.
+
+\bibitem{DoeringGibbon1995}
+Doering, C.~R. and Gibbon, J.~D., \emph{Applied Analysis of the Navier--Stokes
+Equations}, Cambridge Texts in Applied Mathematics, Cambridge University
+Press, 1995.
+
+\bibitem{Clay2000}
+Clay Mathematics Institute, Rules for the Millennium Prizes: the
+Navier--Stokes equation problem statement, Cambridge, MA, 2000;
+\texttt{claymath.org}.
+
+\bibitem{OpenAI2025}
+OpenAI, Technical report on a constructive finite-time blow-up approach for
+the forced three-dimensional incompressible Navier--Stokes equations, 2025;
+preprint distributed via \texttt{openai.com}.
+
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+title: "Addendum NKBXO-AD-001 to OpenAI Finite Time Blowup for Navier–Stokes"
+message: Cite this addendum and the OpenAI 2026 paper separately. This is not an OpenAI publication.
+type: article
+authors:
+  - family-names: Green
+    given-names: Kemar Earl
+    affiliation: NeuroAgent AI
+  - name: NKBXOad
+  - name: Grok
+    affiliation: xAI (drafting agent)
+date-released: 2026-09-11
+url: https://github.com/aeyemovment/NKBXOad
+license: other
+keywords:
+  - Navier-Stokes
+  - Millennium Prize
+  - pulse seed
+  - constructive interference
+  - research prototype

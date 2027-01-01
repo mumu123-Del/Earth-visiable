@@ -1,0 +1,4 @@
+Files in this directory are copied verbatim from https://github.com/openai/NavierStokesAndEuler
+at commit f9e8bc5b38b6e212696e8a30e3e91517af887bbd (Apache-2.0). ComparatorChallenges/*.lean are
+OpenAI's adaptation of google-deepmind/formal-conjectures (Apache-2.0). They are included so the
+statements that were verified are fixed in this record. No modifications.

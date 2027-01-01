@@ -1,0 +1,60 @@
+{
+  "schema": "verification-log-redaction/1",
+  "script_sha256": "e625ee672fd6236636fea9e19afc15178552202a213610445000b453ef8e01cc",
+  "logs": {
+    "positive": {
+      "raw_sha256": "24770f05927bf0a21352a02f42cfa9bc9807e1effd5925112eea3f25b4abe190",
+      "published_sha256": "5f75bbf2252a843511aff21e8a5c3c969892e29f81b2f0a148921f3011d30fdc",
+      "replacements": [
+        {
+          "replacement": "<CHECKOUT>",
+          "occurrences": 0
+        },
+        {
+          "replacement": "<CHECKER_HOME>",
+          "occurrences": 0
+        },
+        {
+          "replacement": "(verification-user)",
+          "occurrences": 3
+        }
+      ]
+    },
+    "weaker": {
+      "raw_sha256": "3825f09d040f2219fb6ac1838bf5f3a8c5855e3012f9e09876df6823cbe95c67",
+      "published_sha256": "b01563ba4716781f1b31d8428b57fd62d4ba0af3c4b49e21ab2b267a9cc2aff0",
+      "replacements": [
+        {
+          "replacement": "<CHECKOUT>",
+          "occurrences": 0
+        },
+        {
+          "replacement": "<CHECKER_HOME>",
+          "occurrences": 0
+        },
+        {
+          "replacement": "(verification-user)",
+          "occurrences": 3
+        }
+      ]
+    },
+    "unproved": {
+      "raw_sha256": "27a126beea56b25d8f11293e4d6366c41b76f9cb9c9250776f44a610a7baa116",
+      "published_sha256": "d74f05846b27de02650b84275f48ce4359a6b8b79fb64ca52bec9d2a03463649",
+      "replacements": [
+        {
+          "replacement": "<CHECKOUT>",
+          "occurrences": 0
+        },
+        {
+          "replacement": "<CHECKER_HOME>",
+          "occurrences": 0
+        },
+        {
+          "replacement": "(verification-user)",
+          "occurrences": 3
+        }
+      ]
+    }
+  }
+}

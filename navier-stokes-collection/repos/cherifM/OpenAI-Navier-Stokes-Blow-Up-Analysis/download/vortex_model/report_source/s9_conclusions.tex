@@ -1,0 +1,65 @@
+\section{Limitations, Usage, and Conclusions}\label{sec:conclusions}
+
+\subsection{Limitations}
+
+Four limitations bound what the model may legitimately be used for. First,
+Model~2 is an exact solution of the \emph{forced} problem only: the
+manufactured force grows roughly like $s^{-1}$ to
+$5.8\times 10^{3}$ at $t=0.99\,T$ and is an inseparable part of the
+dynamics; no statement about unforced Navier--Stokes regularity follows.
+Second, the amplification is regularized by $\varepsilon$, and the
+pointwise velocity is finite for all $t$; the model exhibits controlled
+finite-time amplification, not a singularity, and its BKM functional is
+finite. Third, the geometry is idealized: axisymmetry, Gaussian
+localization, and power-law scales are chosen for analytic transparency,
+so the model inherits none of the oscillatory-correction machinery that
+the full construction needs to flatten its residual \cite{OpenAI2025};
+the pressure's exact centrifugal balance is the only internal cancellation,
+not the first of many. Fourth, the Reynolds number stays near unity, so
+the model cannot inform turbulence questions; its regime is laminar,
+kinematic, and solver-oriented.
+
+\subsection{Usage}
+
+The accompanying Python package evaluates every quantity of this report
+directly. Its four modules are \texttt{vortex\_model},
+\texttt{symbolic\_forcing}, \texttt{numerical\_checks}, and
+\texttt{make\_figures}. The velocity, pressure, vorticity, and force are
+exposed both in
+cylindrical and Cartesian forms, are smooth at the axis, and accept NumPy
+broadcasting, so a solver vendor can adopt them as manufactured-solution
+test fields immediately: instantiate the vortex object, evaluate its
+Cartesian velocity, pressure, and the lambdified force at arbitrary
+$(x,y,z,t)$, and impose the force in the solver's momentum equation. The MMS protocol then applies verbatim: the exact
+solution is known, so grid-convergence studies reduce to comparing
+discretization error against the analytic field \cite{Roache2002}. The
+Lamb--Oseen class serves the same role for two-dimensional viscous
+benchmarks. Because the exponents $\beta$, $\delta$ and amplitudes are
+constructor parameters, the critical energy balance
+$2\gamma = 2\beta + \delta$ can be violated deliberately to generate
+energy-growing or energy-decaying variants for stress-testing conservation
+properties; the bounded-energy regime documented here is the default.
+
+\subsection{Conclusions}
+
+We have built a reduced analytical vortex model that captures the
+engineering geometry of finite-time concentration constructions: an
+exactly incompressible Gaussian strain cell, a regularized self-similar
+swirl, and OpenAI-inspired anisotropic contraction with exponents
+$\beta = 1/4$, $\delta = 1/2$ and an $s^{-1/2}$ velocity amplification.
+The model is fully closed-form---velocity, pressure, vorticity, energy,
+and forcing are elementary expressions---and fully verified: a SymPy
+pipeline guarantees the symbolic identities, the manufactured force is
+confirmed by an $\mathcal{O}(h^{2})$ finite-difference convergence study,
+the closed-form energy matches quadrature to $4\times 10^{-5}$ relative,
+and the Lamb--Oseen baseline calibrates the residual operators against a
+textbook solution. Two analytical facts give the model its character: the
+exponents sit exactly at the critical boundary of the bounded-energy
+condition, making the swirl energy time-invariant, and the pressure's
+exact centrifugal balance absorbs the strongest residual term, holding the
+manufactured force's growth to roughly $s^{-1}$. The model reproduces the
+amplification-with-bounded-energy tension that motivates the source
+construction while remaining finite, regularity-consistent by the BKM
+criterion, and computable---a defensible analytical laboratory for
+concentrating-vortex physics and a ready-made manufactured solution for
+Navier--Stokes solver verification \cite{Saffman1992, Clay2000}.

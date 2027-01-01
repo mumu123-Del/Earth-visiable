@@ -1,0 +1,53 @@
+========================================================================
+DIRECTIVE 6: NON-DIMENSIONALIZED THERMAL RESPONSE AUDIT
+OpenAI Navier-Stokes — Appendix B.8 Moment-Matching System
+========================================================================
+
+--- Thermal Fluctuation Scale ---
+  Thermal velocity fluctuation: δu = 2.0354e-09 m/s
+
+--- Non-Dimensionalized Response vs X_R (lambda = 0.1) ---
+       X_R          κ(B)    Stress Error (Non-Dim)          Fidelity
+  --------  ------------  ------------------------  ----------------
+         1      4.11e+05                4.3268e-05  [OK] Stable
+         2      4.11e+05                4.1536e-05  [OK] Stable
+         5      4.11e+05                4.1838e-05  [OK] Stable
+        10      4.11e+05                4.1446e-05  [OK] Stable
+        20      4.11e+05                4.4067e-05  [OK] Stable
+        50      4.11e+05                4.2417e-05  [OK] Stable
+       100      4.11e+05                4.2727e-05  [OK] Stable
+       200      4.11e+05                4.1512e-05  [OK] Stable
+       500      4.11e+05                4.2400e-05  [OK] Stable
+      1000      4.11e+05                4.1225e-05  [OK] Stable
+
+========================================================================
+SWEEP 3: THERMAL NOISE BASELINE (T)
+========================================================================
+           Environment       T (K)         δu (m/s)     Stress Error          Fidelity
+  --------------------  ----------  ---------------  ---------------  ----------------
+  Core of Sun           15000000.0       4.5514e-07       9.9086e-03  [OK] Stable
+  Boiling Water              373.1       2.2701e-09       4.6885e-05  [OK] Stable
+  Room Temp (Water)          300.0       2.0354e-09       4.1424e-05  [OK] Stable
+  Deep Ocean                 277.0       1.9559e-09       4.1809e-05  [OK] Stable
+  Liquid Nitrogen             77.4       1.0336e-09       2.3222e-05  [OK] Stable
+  Liquid Helium                4.2       2.4084e-10       5.1223e-06  [OK] Stable
+  Boomerang Nebula             1.0       1.1752e-10       2.4192e-06  [OK] Stable
+
+========================================================================
+SUMMARY: STRUCTURAL STABILITY RE-EVALUATION
+========================================================================
+
+  PEER-REVIEW VERIFICATION FINDINGS (all rows above were [OK] Stable this run):
+
+  1. Under proper non-dimensionalization (A = D * B * D), the condition number
+     is kappa(B) ~ 4.11e5 for all X_R.
+
+  2. The non-dimensionalized moment-matching system remained STABLE under the
+     physical thermal fluctuations tested above, across all sampled X_R values
+     and environments (from 1K up to 15 million K), for this run's seed.
+
+  CONCLUSION: The claim that Jacobian instability causes thermal decoupling was a
+  numerical artifact for the cases tested here. This is a Monte Carlo estimate
+  with n_trials=200/100 per row at a fixed seed, not an analytic guarantee --
+  rerun with a different seed or more trials before treating "STABLE" as final.
+

@@ -1,0 +1,7 @@
+Navier–Stokes Theorem 1.1 verification supplement
+
+This repository includes selected files from OpenAI/NavierStokesAndEuler
+at commit 8937a8f4cbc7abaab5e9e97d1cc7f5d2319d9538, distributed under
+the Apache License, Version 2.0. Original source notices are retained.
+The proof extension, documentation and verification utilities are additions
+to that work. The upstream construction remains credited to its authors.

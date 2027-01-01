@@ -1,0 +1,3 @@
+'Theorem11ScalingRelation.velocity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Theorem11ScalingRelation.pressure' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Theorem11ScalingRelation.force' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,187 @@
+\subsection{Velocity, central vorticity and the maximal time}
+
+\begin{proposition}\label{cc:uf:terminal:velocity-curl}
+The solution has bounded velocity on $[0,T_\infty)$, and
+$|\curl u(t,0)|\longrightarrow\infty$ as $t\uparrow T_\infty$.
+\end{proposition}
+\begin{proof}
+The continuous field $w$ on $[0,T_\infty]\times\mathbb T^3$ is bounded,
+and Proposition~\ref{cc:uf:terminal:agreement} identifies it with $u$
+before $T_\infty$.
+
+For the vorticity, fix a large $j$ and consider the whole interval
+$[t_j,t_{j+1}]$. The preceding wave is fully active there. Applying
+\textup{(T4)} of Theorem~\ref{cc:uf:tower:thm:finite} at steps $j-1$
+and $j$ gives, at the origin,
+\[
+ \nabla U_j=\nabla U_{j-2}
+   +\mathbf a_{j-1}\otimes\kappa_{j-1}
+   +\widetilde\chi_j\,\mathbf a_j\otimes\kappa_j+E_{c,j-1}+E_{c,j}.
+\]
+Put $\mu=\lambda_{j-1}$. At $t_j$, \eqref{cc:uf:tower:eq:late-values}
+gives $\sigma_{j-1}\ge c\mu^{1/4}$. By \eqref{cc:eq:frame},
+$|\partial_t\log\sigma_{j-1}|\le|\nabla U_{j-2}(t,0)|
+\le\lambda_{j-2}^9\le\mu^{1/32}$, using
+\eqref{cc:uf:tower:eq:derived-low} and item 2 above. Since the interval
+has length at most $\tau_j\le\mu^{-1/16}$ by \textup{(T4)} and
+\eqref{cc:uf:tower:eq:increment-tail}, $\log\sigma_{j-1}$ changes by
+at most one. Hence $\sigma_{j-1}\ge c\mu^{1/4}$ on the whole interval.
+
+A gradient $\mathbf a\otimes\kappa$ contributes $\kappa\times\mathbf a$
+to vorticity. Projecting $\curl U_j$ along $\kappa_j$ therefore removes
+the leading curl of wave $j$, which is not fully active throughout
+$[t_j,t_{j+1}]$. The preceding wave contributes
+$\kappa_{j-1}\times\mathbf a_{j-1}=\sigma_{j-1}E_3$ in its own frame.
+By \eqref{cc:eq:scaled-pair} and Lemma~\ref{cc:uf:exact:lem:additive},
+the $E_3$ component of $\kappa_j/\lambda_j$ is at least $1/2$ and its
+length is at most $C(1+\tau^2)$ at normalized time $\tau$.
+The normalized length of $[t_j,\mathcal S_j]$ is at most $CL_{j+1}^4$ by item 2
+of the proof of Theorem~\ref{cc:uf:tower:thm:finite}. Thus
+\begin{equation}\label{cc:uf:terminal:eq:projection}
+ \frac{\kappa_j}{|\kappa_j|}\cdot(\kappa_{j-1}\times\mathbf a_{j-1})
+    \ge c\sigma_{j-1}L_{j+1}^{-8},\qquad
+ \frac{\kappa_j}{|\kappa_j|}\cdot(\kappa_j\times\mathbf a_j)=0.
+\end{equation}
+
+Since $L_{j+1}^8\le(\log\mu)^{16}\le\mu^{1/8}$ for large $j$ by
+\eqref{cc:uf:tower:eq:uniform}, the projected curl of the preceding wave
+in \eqref{cc:uf:terminal:eq:projection} is at least $c\mu^{1/8}$.
+The older gradient contributes at most $C\lambda_{j-2}^9$ to the curl
+and the two errors $E_{c,j-1}$ and $E_{c,j}$ have combined norm at most
+$2\mu^{-1/4}$. Consequently
+\begin{equation}\label{cc:uf:terminal:eq:curl-lower}
+ |\curl U_j(t,0)|
+ \ge c\lambda_{j-1}^{1/8}-C\lambda_{j-2}^9-C,
+\end{equation}
+which tends to infinity uniformly on $[t_j,t_{j+1}]$.
+
+For $\ell>j$ the oscillation $O_\ell$ vanishes throughout $[t_j,t_{j+1}]$.
+Applying \eqref{cc:uf:tower:eq:increment} to the remaining increments
+at order one and taking the limit by Proposition~\ref{cc:uf:terminal:agreement}
+gives
+\[
+ \sup_{t_j\le t\le t_{j+1}}|\curl(u-U_j)(t,0)|
+ \le C\sum_{\ell>j}\lambda_\ell^{-1}.
+\]
+This tail tends to zero. The successive intervals cover
+$[t_j,T_\infty)$, so \eqref{cc:uf:terminal:eq:curl-lower} gives
+$|\curl u(t,0)|\to\infty$ as $t\uparrow T_\infty$.
+\end{proof}
+
+\begin{corollary}\label{cc:uf:terminal:time}
+The maximal existence time is $T_*=T_\infty\in(0,\infty)$, and
+both integrals in \eqref{cc:uf:eq:main-breakdown} diverge.
+\end{corollary}
+\begin{proof}
+By Proposition~\ref{cc:uf:terminal:agreement}, $T_*\ge T_\infty$. If
+$T_*>T_\infty$, then smoothness on the compact interval $[0,T_\infty]$
+would bound $\curl u(t,0)$, contrary to
+Proposition~\ref{cc:uf:terminal:velocity-curl}. Hence $T_*=T_\infty$,
+which is positive and finite by Theorem~\ref{cc:uf:tower:thm:finite}.
+The initial data are smooth, so the periodic Beale--Kato--Majda criterion
+\cite{BKM}, in the formulation of \cite[Theorem~1]{GGPP}, implies
+$\int_0^{T_*}\|\curl u(t)\|_\infty\dd t=\infty$.
+The gradient integral also diverges, since
+$\|\curl u\|_\infty\le C\|\nabla u\|_\infty$.
+\end{proof}
+
+\begin{corollary}[Rate of growth at the origin]\label{cc:uf:terminal:rate}
+For the solution $u$ constructed in Proposition~\ref{cc:uf:terminal:agreement},
+write $\omega(t)=|\curl u(t,0)|$. Then $(T_*-t)^2\omega(t)\to\infty$
+as $t\uparrow T_*$. More precisely,
+\[
+ \liminf_{t\uparrow T_*}\frac{\log\omega(t)}{\log(1/(T_*-t))}=2,
+ \qquad
+ \limsup_{t\uparrow T_*}\frac{\log\omega(t)}{\log(1/(T_*-t))}=+\infty .
+\]
+\end{corollary}
+\begin{proof}
+Put $d_j=t_{j+1}-t_j$, $s_j=\sigma_{j-1}(t_j)$ and
+$r_j=\sqrt{2s_j\nu_{j-1}(t_j)}$. Write $\asymp$ for comparability
+up to absolute constants. For all sufficiently large $j$, at the crossing $t_{j+1}$,
+$\tan\varphi=\varepsilon_{j-1}(r_jd_j)^2/2\asymp1/\varepsilon_j$
+by the proof of Proposition~\ref{cc:prop:finite-return}. Hence
+\[
+ s_j\asymp\lambda_{j-1}^{1/4}L_{j-1}L_j,\qquad
+ d_j\asymp L_j L_{j+1}/\sqrt{s_j},\qquad T_*-t_j\sim d_j .
+\]
+The first relation follows from \eqref{cc:eq:general-return} at step
+$j-1$ and the seed normalization. For the second, $r_j\asymp\sqrt{s_j}$
+by \eqref{cc:uf:tower:eq:late-values}. The last follows by summing the gaps, since $d_{j+1}/d_j\to0$ by
+\eqref{cc:uf:tower:eq:schedule} and \eqref{cc:uf:tower:eq:uniform}.
+
+On the first half of $[t_j,t_{j+1}]$, the projection in
+\eqref{cc:uf:terminal:eq:projection} gives
+$\omega(t)\ge c s_j/L_{j+1}^2$. Indeed, $\sigma_{j-1}(t)\asymp s_j$
+as above, and the projection factor $\lambda_j\zeta_3/|\kappa_j|$
+is at least $c\cos\varphi\ge c/L_{j+1}^2$ by
+\eqref{cc:eq:wave-vector-comparison} and monotonicity of $\tan\varphi$.
+The older gradient and errors are negligible by the proof of
+Proposition~\ref{cc:uf:terminal:velocity-curl}. Thus
+$(T_*-t)^2\omega(t)\ge c d_j^2s_j/L_{j+1}^2\ge cL_j^2$.
+
+On the second half, $\tan\varphi\asymp1/\varepsilon_j$ and
+$r_jd_j/2\ge\tau_m$ for large $j$, since $\tau_m\le3L_j^2$ and
+$L_{j+1}/L_j\to\infty$. The post-peak estimate \eqref{cc:eq:post-peak-shear} gives
+$\sigma_j(t)\asymp\lambda_j^{1/4}(\varepsilon_{j-1}\varepsilon_j)^{-1/2}
+\asymp s_{j+1}$. Wave $j$ is fully active and dominates the preceding
+shear since $s_j=o(s_{j+1})$. Thus $\omega(t)\asymp s_{j+1}$, and since
+$T_*-t\ge d_{j+1}$ we obtain
+\[
+ (T_*-t)^2\omega(t)\ge c d_{j+1}^2s_{j+1}
+ \ge c L_{j+1}^2 L_{j+2}^2\to\infty .
+\]
+
+Finally, at $t_j$ and at $t_j+d_j/2$ the remaining time is comparable
+to $d_j=\lambda_{j-1}^{-1/8+o(1)}$. At $t_j$ the cutoff of wave $j$ vanishes, so $\omega(t_j)\asymp s_j$.
+At the midpoint we have just proved $\omega(t_j+d_j/2)\asymp s_{j+1}$. Since $\log s_j\sim
+\tfrac14\log\lambda_{j-1}$ and $\log\lambda_j/\log\lambda_{j-1}
+=K_j\to\infty$, the two sequences give exponents tending to $2$ and $+\infty$,
+respectively. The uniform lower bound above rules out a smaller limit inferior.
+\end{proof}
+
+\subsection{The velocity away from the origin at the singular time}
+
+\begin{proposition}\label{cc:uf:terminal:off-origin}
+For every compact $K\subset\mathbb T^3\setminus\{0\}$ and every integer
+$m\ge0$, both $u(t)$ and $\partial_tu(t)$ converge in $C^m(K)$ as
+$t\uparrow T_\infty$.
+\end{proposition}
+\begin{proof}
+Fix $K$ and $m$ as in the statement. The support of $O_j$ lies in the
+ball of radius $\lambda_{j-1}^{-1}$ about the origin throughout $[0,T_\infty]$.
+For large $j$ the ball is disjoint from $K$ and $q_j\ge m$, so
+\eqref{cc:uf:tower:eq:increment} gives
+$\|U_j-U_{j-1}\|_{C([0,T_\infty];C^m(K))}\le\lambda_j^{-1}$.
+The increments are summable in this norm, hence $u(t)\to w(T_\infty)$
+in $C^m(K)$.
+
+The time derivative also contains the pressure gradient, which depends
+on the velocity on the whole torus. Choose a smooth cutoff $\chi$ equal
+to one near $K$ and zero near the origin. On $[0,T_\infty)$ we have
+\[
+ \partial_tu=-\PP\diver(\chi u\otimes u)-\PP\diver\bigl((1-\chi)u\otimes u\bigr).
+\]
+Applying the spatial convergence just proved on $\supp\chi$ through
+order $m+2$ gives convergence of $\chi u\otimes u$ in $\Holder{m+1}$
+on the torus. Since $\PP\diver$ maps $\Holder{m+1}$ boundedly to
+$\Holder{m}$, the first term converges in $C^m(K)$.
+
+For the second term, $\supp(1-\chi)$ is a positive distance from $K$.
+Only the pressure part $-\nabla\Delta^{-1}\diver\diver$ acts across
+this distance. Its kernel is smooth off the diagonal, so for any
+bounded tensor field $A$,
+\[
+ \|\PP\diver((1-\chi)A)\|_{C^m(K)}\le C_{m,K,\chi}\|A\|_{L^1}.
+\]
+Since $u(t)\otimes u(t)\to w(T_\infty)\otimes w(T_\infty)$ uniformly
+on the torus, the difference tends to zero in $L^1$. The estimate
+therefore gives convergence of the second term in $C^m(K)$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{cc:target:unforced}]
+Propositions~\ref{cc:uf:terminal:agreement},
+\ref{cc:uf:terminal:velocity-curl} and~\ref{cc:uf:terminal:off-origin}
+and Corollary~\ref{cc:uf:terminal:time} prove
+the theorem.
+\end{proof}

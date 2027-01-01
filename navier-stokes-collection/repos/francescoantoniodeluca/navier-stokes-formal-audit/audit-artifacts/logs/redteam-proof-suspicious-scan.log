@@ -1,0 +1,31 @@
+Proof tree scan: audit-openai/NavierStokes
+NavierStokes/TorusInverse.lean:565:external parameter. No nonvanishing or convergence hypothesis is needed here. -/
+NavierStokes/LocalizedMeanInteraction.lean:324:/-- All constants precede the external label as well as the band.
+NavierStokes/PeriodizedWaveBounds.lean:251:/-- Native bounds uniform also in an external spatial label.  The lattice
+NavierStokes/SignedCopyBounds.lean:658:/-! ## Uniformity in an external label as well as the native copy -/
+NavierStokes/SignedCopyBounds.lean:710:positive weight margin, and finite-jet constants for all external labels. -/
+NavierStokes/ParticularCopyBounds.lean:361:/-- All primitive constants are chosen before the external spatial label
+NavierStokes/ParticularCopyBounds.lean:490:/-- Uniformity includes external countable spatial labels without
+NavierStokes/ProblemStatement.lean:8:`candidateStatement` is a proposition, not an axiom or a proved theorem.
+NavierStokes/ProblemStatement.lean:117:There is no proof, witness, or axiom asserting this proposition in this module.
+NavierStokes/ActualCycleResidualBounds.lean:1013:/-- Only the actual physical realization remains external. Native regularity,
+NavierStokes/ActualParticularControl.lean:13:time.  All finite-jet constants precede the external label and lattice copy.
+NavierStokes/ActualParticularControl.lean:516:/-- A stage's finite harmonic range can be folded into the external label
+NavierStokes/ParametricTorusInverse.lean:6:# The actual smooth torus inverse with an external real parameter
+NavierStokes/ParametricTorusInverse.lean:562:/-- All actual derivatives in the external parameter commute with inversion. -/
+NavierStokes/SmoothFamilyTorusInverse.lean:138:/-- Restricting the actual family to a line only changes its external
+NavierStokes/ParticularWaveBounds.lean:1582:/-- Function-level equations keep the finite-path solver opaque when the
+NavierStokes/LocalizedWaveBounds.lean:1121:/-- The same proof is uniform in an external spatial label. In particular,
+NavierStokes/ComparatorDefinitions.lean:144:The basic smoothness condition on the external forcing term.
+NavierStokes/ComparatorDefinitions.lean:183:with viscosity $\nu$, initial velocity $u_0$, and external force $f$.
+NavierStokes/UniformPrimaryWeights.lean:622:/-- Direct binding to the actual externally-cut `LinearWaveBounds`
+NavierStokes/ShapeTransition.lean:838:/-- Uniformity in the external parameter is obtained from uniform input-jet
+NavierStokes/WaveEdgeExtension.lean:803:pointwise form keeps any constants already uniform in the external labels. -/
+NavierStokes/WeightedQuotients.lean:573:/-- An external scale may vary with parameters, but is locally bounded at
+NavierStokes/PrimaryPulseBounds.lean:2013:coefficient's external `withCutoff` operation to the physical primary. -/
+NavierStokes/PrimaryPulseBounds.lean:2023:/-- The same quantitative estimate before applying the external Gaussian
+NavierStokes/RadialPrimitive.lean:227:/-- Existence is witnessed by the integral formula, not postulated as an inverse axiom. -/
+Challenge scan (kept separate):
+29:are retained, including their intentional `sorry` challenge placeholders. The
+277:  sorry
+284:  sorry

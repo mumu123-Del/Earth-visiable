@@ -1,0 +1,21 @@
+BEGIN_2026-09-10T01:38:49Z
+uid=1000(verification-user) gid=1000(verification-user) groups=1000(verification-user)
+Running as unit: theorem11-unproved-20260910.service; invocation ID: 37b2f0d70d4e46ebb0e661e7b82fb400
+Building ComparatorChallenges.Theorem11
+⚠ [2614/2614] Replayed ComparatorChallenges.Theorem11
+warning: ComparatorChallenges/Theorem11.lean:6:8: declaration uses `sorry`
+Build completed successfully (2614 jobs).
+Exporting #[Nat, String, String.mk, Char, Quot, Quot.mk, Quot.lift, Quot.ind, Theorem11Verification.theorem_1_1, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce] from ComparatorChallenges.Theorem11
+Building NavierStokes.Theorem11Unproved
+⚠ [2614/2614] Built NavierStokes.Theorem11Unproved (2.1s)
+warning: NavierStokes/Theorem11Unproved.lean:4:8: declaration uses `sorry`
+Build completed successfully (2614 jobs).
+Exporting #[Nat, String, String.mk, Char, Quot, Quot.mk, Quot.lift, Quot.ind, Theorem11Verification.theorem_1_1, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce] from NavierStokes.Theorem11Unproved
+uncaught exception: Illegal axiom detected: 'sorryAx'
+          Finished with result: exit-code
+Main processes terminated with: code=exited, status=1/FAILURE
+               Service runtime: 48.447s
+             CPU time consumed: 51.630s
+                   Memory peak: 1.2G (swap: 0B)
+END_2026-09-10T01:39:37Z
+EXIT_STATUS=1

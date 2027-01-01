@@ -1,0 +1,59 @@
+# Transfer packages and archives
+*.zip
+*.7z
+*.rar
+*.tar
+*.tar.gz
+*.tgz
+
+# Lean build products and local caches
+.lake/
+*.olean
+__pycache__/
+
+# Auxiliary checkouts used to reproduce upstream projects
+/audit-openai/
+/audit-comparator/
+
+# Large local toolchains, caches, binaries, and extracted sources. Preserve
+# only the normative PDF and the compact textual audit evidence under logs/.
+/audit-artifacts/*
+!/audit-artifacts/clay-navierstokes.pdf
+!/audit-artifacts/logs/
+!/audit-artifacts/logs/**
+
+# Superseded or failed attempts retained locally; authoritative final runs and
+# their exit-code files remain publishable.
+/audit-artifacts/logs/comparator-systemd-attempt1.*
+/audit-artifacts/logs/comparator-definitions-numbered.txt
+/audit-artifacts/logs/lake-build.log
+/audit-artifacts/logs/lake-build-resumed.*
+/audit-artifacts/logs/lake-cache-get-attempt2.*
+/audit-artifacts/logs/lake-cache-get-attempt3.*
+/audit-artifacts/logs/lake-cache-get-attempt4.*
+/audit-artifacts/logs/nanoda-build-attempt1.log
+/audit-artifacts/logs/semantic-gap-scratch.*
+/audit-artifacts/logs/zip-content-sha256.txt
+
+# Local transfer/scratch markers
+/Abaco
+/statement-semantic-gap
+/README_PACKAGE.md
+/TRANSLATIONS_SHA256.md
+/OUTREACH.md
+/OUTREACH_DRAFT.md
+
+# Credentials and local environment files
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*credentials*
+*cookies*
+
+# Editor and operating-system noise
+*.swp
+*.swo
+*~
+.DS_Store

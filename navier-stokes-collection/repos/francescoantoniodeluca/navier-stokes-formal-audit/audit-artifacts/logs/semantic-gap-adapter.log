@@ -1,0 +1,2 @@
+'SemanticGapAdapter.openAI_to_ClayOptionC' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SemanticGapAdapter.openAI_to_ClayOptionD' depends on axioms: [propext, Classical.choice, Quot.sound]

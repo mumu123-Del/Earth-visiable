@@ -1,0 +1,168 @@
+\section{Model 2: A Concentrating Gaussian Vortex}\label{sec:model}
+
+\subsection{Remaining time and similarity scales}
+
+Let $T$ be the target concentration time and introduce the regularized
+remaining-time variable
+\begin{equation}
+    s(t) \;=\; \frac{T-t}{T} + \varepsilon, \qquad 0\le t < T,
+    \label{eq:s}
+\end{equation}
+where $\varepsilon = 10^{-6}$ is a small engineering regularization that
+keeps every scale strictly positive; without it the model would attain
+literally infinite velocity at $t=T$, which is neither computable nor
+intended. All time dependence of the model is expressed through four power
+laws in $s$:
+\begin{equation}
+    \ell(t) = \ell_{0}\, s^{\beta}, \qquad
+    L(t) = L_{0}\, s^{\delta}, \qquad
+    V(t) = V_{0}\, s^{-1/2}, \qquad
+    A(t) = A_{0}\, s^{-1/2},
+    \label{eq:scales}
+\end{equation}
+with radial and axial exponents taken from the OpenAI-inspired anisotropic
+contraction, $\beta = 1/4$ and $\delta = 1/2$. Here $\ell(t)$ is the vortex
+core radius, $L(t)$ the axial half-length of the strained region, $V(t)$ the
+swirl velocity scale, and $A(t)$ the amplitude of the meridional
+(straining) circulation. The reference parameter set used throughout, chosen
+non-dimensional with $T=\nu=1$, is collected in
+Table~\ref{tab:params}. Two aspects of the scaling deserve emphasis. First,
+because $\beta<\delta$, the axial half-length contracts \emph{faster} than
+the radial core: the aspect ratio $L/\ell = (L_{0}/\ell_{0})\,s^{1/4}$
+decreases from $5$ toward $0.9$ over the final three decades of $s$, so the
+core flattens into an oblate, disc-like swirling region---the geometry in
+which axial stretching and swirl reinforcement cooperate most efficiently.
+Second, the axial strain rate $\partial_{z}u_{z}\sim A(t)\sim s^{-1/2}$
+grows without bound, so the stretching mechanism intensifies even as the
+axial extent shrinks.
+
+\begin{table}[htbp]
+\centering
+\caption{Reference parameter set for the concentrating vortex (Model~2).}
+\label{tab:params}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}} l l l}
+\toprule
+Symbol & Meaning & Value \\
+\midrule
+$T$      & target concentration time                         & $1$ \\
+$\nu$    & kinematic viscosity                               & $1$ \\
+$\beta$  & radial core exponent, $\ell=\ell_{0}s^{\beta}$    & $1/4$ \\
+$\delta$ & axial half-length exponent, $L=L_{0}s^{\delta}$   & $1/2$ \\
+$\ell_{0}$ & reference core radius                           & $0.2$ \\
+$L_{0}$  & reference axial half-length                       & $1.0$ \\
+$V_{0}$  & reference swirl amplitude                         & $1.0$ \\
+$A_{0}$  & reference meridional amplitude                    & $1.0$ \\
+$\varepsilon$ & remaining-time regularization in \eqref{eq:s} & $10^{-6}$ \\
+$p_{\infty}$ & ambient pressure                              & $0$ \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\subsection{Streamfunction and velocity field}
+
+For axisymmetric incompressible flow in cylindrical coordinates
+$(r,\theta,z)$, exact solenoidality is guaranteed by deriving the meridional
+velocity from a Stokes streamfunction $\psi(r,z,t)$. We choose the smooth,
+localized Gaussian form
+\begin{equation}
+    \psi \;=\; A(t)\, r^{2} z\,
+    \exp\!\Big(-\frac{r^{2}}{2\ell^{2}} - \frac{z^{2}}{2L^{2}}\Big),
+    \label{eq:psi}
+\end{equation}
+from which the radial and axial velocities follow as
+$u_{r} = -\,\frac{1}{r}\partial_{z}\psi$ and
+$u_{z} = +\,\frac{1}{r}\partial_{r}\psi$:
+\begin{equation}
+    u_{r} = -\,A\, r \Big(1-\frac{z^{2}}{L^{2}}\Big) E, \qquad
+    u_{z} = +\,A\, z \Big(2-\frac{r^{2}}{\ell^{2}}\Big) E,
+    \qquad
+    E := \exp\!\Big(-\frac{r^{2}}{2\ell^{2}}-\frac{z^{2}}{2L^{2}}\Big).
+    \label{eq:vel}
+\end{equation}
+The identity $\frac{1}{r}\partial_{r}(r u_{r}) + \partial_{z} u_{z} = 0$ is
+satisfied for every $(r,z,t)$, not approximately but exactly, because both
+components derive from the same $\psi$. The physical picture is a cellular
+straining flow: on the mid-plane $z=0$ the radial velocity is inward
+($u_{r} = -A\,r E \le 0$), feeding the core from above and below, while the
+axial velocity forms an outward jet along the axis with
+$u_{z}\approx 2Az$ near the origin, decaying over the half-length $L$. The
+velocity vanishes identically at $r=0$ for the meridional part and decays
+Gaussianly at large distances, so the field is smooth on the axis and
+localized in space.
+
+\subsection{Swirl and regularity at the axis}
+
+The azimuthal (swirl) component is a regularized Gaussian vortex
+\cite{Saffman1992} with time-dependent core and amplitude:
+\begin{equation}
+    \uth(r,z,t) \;=\; V(t)\,\frac{r}{\ell(t)}\,
+    \exp\!\Big(-\frac{r^{2}}{2\ell^{2}}\Big)\,
+    \exp\!\Big(-\frac{z^{2}}{2L^{2}}\Big).
+    \label{eq:swirl}
+\end{equation}
+Because $\uth/r \to V/\ell$ as $r\to 0$, the Cartesian components of the
+swirl, $u_{x} = -\uth\, y/r$ and $u_{y} = +\uth\, x/r$, extend smoothly
+across the axis: in Cartesian form they are polynomials in $(x,y)$ times a
+Gaussian of the radius, with no division by $r$. This is the cylindrical
+regularity condition $u_{r}, \uth = \mathcal{O}(r)$ familiar from
+axisymmetric analysis, and it is respected by construction. The swirl
+attains its maximum $V(t)\,e^{-1/2}$ on the circle $r = \ell(t)$, so the
+pointwise peak velocity of the whole model is
+\begin{equation}
+    u_{\max}(t) \;=\; V_{0}\, e^{-1/2}\, s^{-1/2},
+    \label{eq:umax}
+\end{equation}
+which reproduces the target amplification rate $u_{\max}\sim s^{-1/2}$ of
+the source construction while remaining strictly finite for every
+$t<T+\mathcal{O}(\varepsilon)$.
+
+\subsection{Pressure from the centrifugal balance}
+
+The leading radial momentum balance of a strong swirling vortex is the
+centripetal relation $\partial_{r} p = \uth^{2}/r$. Substituting
+\eqref{eq:swirl} and integrating in $r$ with ambient condition
+$p(\infty,z,t)=p_{\infty}$ gives the closed-form pressure
+\begin{equation}
+    p(r,z,t) \;=\; p_{\infty}
+    \;-\; \frac{V^{2}(t)}{2}\,
+    \exp\!\Big(-\frac{r^{2}}{\ell^{2}}\Big)\,
+    \exp\!\Big(-\frac{z^{2}}{L^{2}}\Big),
+    \label{eq:pressure}
+\end{equation}
+a low-pressure Gaussian core with depth $V^{2}/2$ that deepens like
+$s^{-1}$. The $z$-dependent factor $\exp(-z^{2}/L^{2})$ is essential: the
+swirl itself carries the same axial envelope, and without the matching factor
+the balance $\partial_{r}p = \uth^{2}/r$ would hold only on the mid-plane.
+With it, the balance is exact for \emph{every} $z$, which our symbolic
+checker confirms to machine precision. This pressure is the model's single
+most important internal cancellation: it absorbs the strongest term of the
+nonlinear residual, $u_{\theta}^{2}/r\sim s^{-5/4}$, leaving the
+manufactured force of Section~\ref{sec:forcing} to handle only the
+transient, viscous, and axial contributions---a miniature of the
+stress-cancellation philosophy of the full construction \cite{OpenAI2025}.
+
+\subsection{Vorticity}
+
+The curl of \eqref{eq:vel} and \eqref{eq:swirl} is again closed-form. The
+axial and radial components are
+\begin{align}
+    \omega_{z} &= \frac{V}{\ell}\Big(2-\frac{r^{2}}{\ell^{2}}\Big) E,
+    \label{eq:wz}\\[2pt]
+    \omega_{r} &= \frac{z}{L^{2}}\,\uth ,
+    \label{eq:wr}
+\end{align}
+with the azimuthal component $\omega_{\theta} = (\partial_{z}u_{r} -
+\partial_{r}u_{z})$ given by a longer but equally elementary expression;
+all three are implemented symbolically in the accompanying code. At the
+origin the vorticity is purely axial, $\omega_{z}(0,0,t) = 2V/\ell$, so the
+pointwise vorticity maximum grows like
+\begin{equation}
+    \|\om\|_{\infty}(t) \;\approx\; \frac{2V_{0}}{\ell_{0}}\; s^{-3/4},
+    \label{eq:winf}
+\end{equation}
+up to the smaller meridional contribution. The rate $s^{-3/4}$ is exactly
+integrable at $s=0$, a fact that Section~\ref{sec:diagnostics} exploits for
+the Beale--Kato--Majda diagnostic. It is also slower than the swirl
+amplification $s^{-1/2}$ per unit core shrinkage would suggest naively ---
+vorticity concentrates only as fast as the competing core contraction and
+amplitude growth allow.

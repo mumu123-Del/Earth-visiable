@@ -1,0 +1,11 @@
+{
+  "id": "NS26-CLAIM-00001",
+  "kind": "objection",
+  "status": "open",
+  "claim": "Example: verify a critical regularity or quantifier claim at the paper/Lean boundary.",
+  "source": "paper location / Lean declaration",
+  "lean_declaration": null,
+  "dependencies": [],
+  "evidence": [],
+  "uair_receipt": null
+}

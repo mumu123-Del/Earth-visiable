@@ -1,0 +1,114 @@
+\section{Results and Discussion}\label{sec:results}
+
+\subsection{Meridional structure and self-similarity}
+
+Fig.~\ref{fig:snapshots} shows the meridional plane $(z,r)$ of Model~2 at
+$t=0$, $0.5\,T$, and $0.9\,T$. The colour field is the swirl normalized by
+its instantaneous amplitude scale, $u_{\theta}/V(t)$, the white dashed
+curves are contours of the Stokes streamfunction \eqref{eq:psi} (the true
+streamlines of the axisymmetric meridional flow), and the dotted lines mark
+the core radius $\ell(t)$ and the axial half-lengths $\pm L(t)$. Three
+features deserve comment. First, the normalized structure is
+\emph{identical} in the three panels: the model is exactly self-similar,
+with all geometry carried by the two scales, so the time evolution consists
+purely of contraction and amplification of one frozen shape. Second, the
+streamline pattern shows the strain cell clearly---inflow along the
+mid-plane feeding the core, axial outflow along the axis---with the
+outward jet confined to the shrinking slab $\lvert z\rvert \lesssim L(t)$.
+Third, the physical tick ranges contract dramatically between panels
+(the $z$-axis shrinks from $\pm1.5$ to $\pm0.47$, the radial extent from
+$0.8$ to $0.45$), making the anisotropic contraction rates
+$\ell\sim s^{1/4}$ versus $L\sim s^{1/2}$ visually concrete.
+Panel~(d) plots the mid-plane swirl profiles against the self-similar
+radius $r/\ell(t)$: the three curves coincide in shape while their
+amplitudes grow as $0.607 \to 0.858 \to 1.918$, the $s^{-1/2}$
+amplification \eqref{eq:umax} in dimensional dress.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{fig1_snapshots.pdf}
+\caption{Meridional structure of the concentrating vortex at
+$t=0$, $0.5\,T$, $0.9\,T$. Colour: normalized swirl $u_{\theta}/V(t)$;
+white dashed: Stokes streamfunction contours; dotted lines: $\ell(t)$ and
+$\pm L(t)$. (d)~Mid-plane swirl profiles versus self-similar radius
+$r/\ell(t)$; identical shapes, amplitudes growing as $s^{-1/2}$.}
+\label{fig:snapshots}
+\end{figure}
+
+\subsection{Scaling laws}
+
+Fig.~\ref{fig:scaling}a verifies the similarity laws \eqref{eq:scales}
+directly: the core and half-length ratios track the references $s^{1/4}$
+and $s^{1/2}$ over the full three decades of remaining time sampled, and
+the peak-swirl ratio tracks $s^{-1/2}$, reaching a factor of $31.6$ at
+$s=10^{-3}$. Panel~(b) translates the same laws into the two ratios with
+physical meaning: the aspect ratio $L/\ell \propto s^{1/4}$, falling from
+$5$ toward flattening geometry, and the swirl Reynolds number
+$Re \propto s^{-1/4}$, rising from $0.2$ to only $\approx 1.1$. The two
+curves cross near $s\approx 4\times 10^{-4}$ in the model's extrapolation
+regime, but within the sampled window the flow remains at
+laminar-level Reynolds numbers---the concentration mechanism, not
+turbulence, does all the work.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{fig2_scaling.pdf}
+\caption{Similarity scaling versus remaining time $s$ (log--log).
+(a)~Scale ratios with reference power laws $s^{1/4}$, $s^{1/2}$,
+$s^{-1/2}$. (b)~Aspect ratio $L/\ell \propto s^{1/4}$ and swirl Reynolds
+number $Re \propto s^{-1/4}$.}
+\label{fig:scaling}
+\end{figure}
+
+\subsection{Integral histories and regularity barcode}
+
+Fig.~\ref{fig:history}a overlays the closed-form energy
+\eqref{eq:energy} with six independent quadrature evaluations: the markers
+sit on the curve to within $4\times 10^{-5}$ relative, and the trajectory
+is bounded and decreasing, $0.226 \to 0.112$, exactly as the substituted
+form \eqref{eq:energy-sub} demands. This boundedness under an
+$s^{-1/2}$ velocity amplification is the model's analogue of the
+OpenAI construction's central tension---unbounded pointwise velocity
+with bounded kinetic energy---realized here because the swirl energy
+$V^{2}\ell^{2}L$ is time-invariant at the critical exponents. The energy
+\emph{decreases} rather than staying flat only because the decaying
+meridional terms contribute at early times.
+
+Fig.~\ref{fig:history}b shows the vorticity measures. The enstrophy grows
+by a factor of $17$ and the pointwise maximum by $178$ over the sampled
+window, both accelerating as $t\to T$; the annotation records the
+Beale--Kato--Majda integral, $42.3$, finite by the $s^{-3/4}$
+integrability argued in Section~\ref{sec:diagnostics}. In the BKM
+framework \cite{BKM1984}, a finite $\int\|\om\|_{\infty}\mathrm{d}t$
+\emph{rules out} Euler-type singularity formation; for Navier--Stokes the
+regularity threshold is even more permissive. The accelerating curves
+therefore should be read as a controlled amplification with a regularity-
+consistent barcode, not as an incipient singularity---the honest summary
+of what a Level-B manufactured amplification can and cannot claim
+\cite{DoeringGibbon1995}.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{fig3_history.pdf}
+\caption{Integral diagnostics. (a)~Kinetic energy: closed form
+\eqref{eq:energy} versus quadrature; bounded and decreasing.
+(b)~Enstrophy and pointwise vorticity maximum with the (finite)
+Beale--Kato--Majda integral.}
+\label{fig:history}
+\end{figure}
+
+\subsection{What the residuals say}
+
+The verification figure (Fig.~\ref{fig:verification}) carries the report's
+central methodological message. Panel~(a) contrasts two numbers at
+$t = 0.9\,T$: the unforced residual scale
+$\lvert\lvert\mathbf{f}\rvert\rvert_{\infty}\approx 5\times 10^{2}$ and the
+manufactured-force verification error, which falls from $96.8$ to $1.86$
+as the grid refines. The gap between those numbers is the entire content of
+the Level~B claim: the fields are far from an \emph{unforced} solution, and
+demonstrably an exact \emph{forced} solution. Panel~(b) shows the same
+operators reproducing the textbook Lamb--Oseen dynamics at second order,
+closing the loop on operator correctness. We emphasize that N2's
+pre-asymptotic rates at coarse $h$ are a resolution statement about a core
+of half-width $\ell\approx 0.11$, not a defect of the forcing identity;
+the $h=0.0125$ rate of $1.99$ is the asymptotic confirmation.

@@ -1,0 +1,20 @@
+BEGIN_2026-09-10T01:36:17Z
+uid=1000(verification-user) gid=1000(verification-user) groups=1000(verification-user)
+Running as unit: theorem11-weaker-20260910.service; invocation ID: 94a380b15c43467080f9929a88906722
+Building ComparatorChallenges.Theorem11
+⚠ [2614/2614] Replayed ComparatorChallenges.Theorem11
+warning: ComparatorChallenges/Theorem11.lean:6:8: declaration uses `sorry`
+Build completed successfully (2614 jobs).
+Exporting #[Nat, String, String.mk, Char, Quot, Quot.mk, Quot.lift, Quot.ind, Theorem11Verification.theorem_1_1, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce] from ComparatorChallenges.Theorem11
+Building NavierStokes.Theorem11Weaker
+✔ [9274/9274] Built NavierStokes.Theorem11Weaker (4.7s)
+Build completed successfully (9274 jobs).
+Exporting #[Nat, String, String.mk, Char, Quot, Quot.mk, Quot.lift, Quot.ind, Theorem11Verification.theorem_1_1, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce] from NavierStokes.Theorem11Weaker
+uncaught exception: Challenge and solution theorem statement do not match: 'Theorem11Verification.theorem_1_1'
+          Finished with result: exit-code
+Main processes terminated with: code=exited, status=1/FAILURE
+               Service runtime: 2min 31.503s
+             CPU time consumed: 2min 39.690s
+                   Memory peak: 3.7G (swap: 0B)
+END_2026-09-10T01:38:49Z
+EXIT_STATUS=1

@@ -1,0 +1,15 @@
+Audit files exact direct imports:
+semantic-gap-audit/Gap.lean:1:import ClaySpec
+semantic-gap-audit/Gap.lean:2:import NavierStokes.ComparatorDefinitions
+audit-openai/NavierStokes/ComparatorDefinitions.lean:20:import Mathlib
+semantic-gap-audit/ClaySpec.lean:1:import Mathlib
+semantic-gap-audit/Adapter.lean:1:import Gap
+semantic-gap-audit/Adapter.lean:2:import NavierStokes.ComparatorSolution
+Audit-file forbidden token scan:
+OpenAI proof-tree code-declaration scan:
+audit-openai/NavierStokes/TorusInverse.lean:565:external parameter. No nonvanishing or convergence hypothesis is needed here. -/
+Forbidden proof imports into Gap transitive statement module:
+20:import Mathlib
+Challenge placeholders:
+277:  sorry
+284:  sorry

@@ -1,0 +1,67 @@
+\section{The Forced Navier--Stokes Problem and Manufactured Solutions}
+\label{sec:forced}
+
+We work with the incompressible Navier--Stokes equations with kinematic
+viscosity $\nu$ and a prescribed smooth body force $\mathbf{f}$:
+\begin{align}
+    \frac{\partial \mathbf{u}}{\partial t}
+    + (\mathbf{u}\cdot\nabla)\mathbf{u}
+    &= -\nabla p + \nu\,\nabla^{2}\mathbf{u} + \mathbf{f}(\mathbf{x},t),
+    \label{eq:NS}\\
+    \nabla\cdot\mathbf{u} &= 0,
+    \label{eq:div}
+\end{align}
+where $\mathbf{u}=(u,v,w)$ is the velocity field and $p$ the dynamic
+pressure. The momentum balance \eqref{eq:NS} can be read in two directions.
+Read forward, it predicts the evolution of a given initial state. Read
+backward, it defines the \emph{momentum residual} of a candidate field
+$(\mathbf{u},p)$:
+\begin{equation}
+    \mathcal{R}[\mathbf{u},p]
+    \;=\;
+    \frac{\partial \mathbf{u}}{\partial t}
+    + (\mathbf{u}\cdot\nabla)\mathbf{u}
+    - \nu\,\nabla^{2}\mathbf{u}
+    + \nabla p .
+    \label{eq:residual}
+\end{equation}
+If we declare the residual itself to be the force, $\mathbf{f} :=
+\mathcal{R}[\mathbf{u},p]$, then \eqref{eq:NS}--\eqref{eq:div} hold
+\emph{identically} for the chosen fields. This backward reading is the Method
+of Manufactured Solutions \cite{Roache2002}: one manufactures an analytical,
+physically motivated field pair and computes, exactly and symbolically, the
+unique force that makes it an exact solution. The mathematical content of the
+step is trivial---it is a definition---but the physical content is not:
+the resulting $\mathbf{f}$ is as complicated as the residual, and the
+interesting question becomes what the force must look like, how large it must
+be, and how fast it must grow in time for a given target behaviour.
+
+The source analysis distinguishes three levels of ``analytical solution'', and
+the distinction organizes this report. \emph{Level A} collects the genuine
+classical exact solutions---Couette and Poiseuille flows, viscous vortex
+decays such as Lamb--Oseen \cite{Lamb1932}---whose geometry eliminates or
+linearizes the nonlinear term; these are exact and unforced but cannot
+reproduce concentrating dynamics. \emph{Level B} is the manufactured route
+just described: exact by construction, but requiring a force.
+\emph{Level C} is the engineering reduced-order approximation: a compact
+vortex formula that satisfies incompressibility and the leading physical
+balances but not the full momentum equation, so that its residual
+$\mathcal{R}[\mathbf{u},p]$ measures its physical inconsistency. Our Model~2
+is deliberately positioned on the boundary between Levels B and C: the
+underlying fields are constructed at Level~C quality (compact, smooth,
+interpretable), and then promoted to Level~B exactness by the symbolic force
+of Section~\ref{sec:forcing}. Every quantity reported below is therefore
+either closed-form or quadrature-verified; nothing relies on a numerical
+PDE solve.
+
+One more preliminary concerns the notion of ``solution'' attached to the
+OpenAI construction \cite{OpenAI2025}. There, the force is chosen first and
+the velocity is \emph{constructed} through profile equations and iterative
+corrections so that the velocity becomes unbounded at $t=T$ while the kinetic
+energy stays bounded. Our reduced model reverses the direction of
+construction: the velocity is written down first, and the force follows. The
+two directions share the same formal identity \eqref{eq:residual}, but they
+answer different questions, and only the constructed direction can address
+the Millennium regularity alternatives. The reduced model should be read as
+a quantitative laboratory for the \emph{geometry} of concentrating vortices,
+not as a competitor to the full proof.

@@ -1,0 +1,81 @@
+\section{Integral Diagnostics: Energy, Enstrophy, and the BKM Functional}
+\label{sec:diagnostics}
+
+\subsection{Kinetic energy: closed form and the critical balance}
+
+Because every velocity component is a Gaussian polynomial, the kinetic
+energy integral over $\mathbb{R}^{3}$ evaluates in closed form. Using the
+cylindrical measure $2\pi r\,\mathrm{d}r\,\mathrm{d}z$ and the standard
+Gaussian moments, the swirl, radial, and axial contributions give
+\begin{equation}
+    E_{k}(t) \;=\; \pi^{3/2}\left[
+        \frac{V^{2}\ell^{2}L}{2}
+      + \frac{3\,A^{2}\ell^{4}L}{8}
+      + \frac{A^{2}\ell^{2}L^{3}}{2}
+    \right].
+    \label{eq:energy}
+\end{equation}
+Substituting the scales \eqref{eq:scales} collapses each term to a pure
+power of $s$:
+\begin{equation}
+    E_{k}(t) \;=\; \pi^{3/2}\left[
+        \frac{V_{0}^{2}\ell_{0}^{2}L_{0}}{2}
+      + \frac{3\,A_{0}^{2}\ell_{0}^{4}L_{0}}{8}\, s^{1/2}
+      + \frac{A_{0}^{2}\ell_{0}^{2}L_{0}^{3}}{2}\, s
+    \right],
+    \label{eq:energy-sub}
+\end{equation}
+which is manifestly bounded, monotone decreasing, and converges to
+$\pi^{3/2}V_{0}^{2}\ell_{0}^{2}L_{0}/2 \approx 0.1114$ as $t\to T$; at
+$t=0$ the value is $0.2261$. The structure of \eqref{eq:energy-sub}
+exposes a precise design fact: the swirl term $V^{2}\ell^{2}L$ carries the
+exponent $-1 + 2\beta + \delta$, and the OpenAI-inspired exponents
+$\beta=1/4$, $\delta=1/2$ make this exponent \emph{exactly zero}. The model
+therefore sits precisely at the critical boundary of the bounded-energy
+condition $2\gamma \le 2\beta+\delta$ for an amplitude exponent $\gamma$:
+all of the core contraction is spent on amplifying velocity, with none to
+spare, and the total swirl energy is time-invariant while the meridional
+terms decay. Numerically, closed form \eqref{eq:energy} and direct
+quadrature agree to a maximum relative deviation of $3.7\times 10^{-5}$
+across $t\in[0,0.99]$, confirming both the formula and the quadrature
+(Fig.~\ref{fig:history}a).
+
+\subsection{Enstrophy and the Beale--Kato--Majda diagnostic}
+
+The enstrophy $\mathcal{Z}(t) = \tfrac{1}{2}\int |\om|^{2}\,\mathrm{d}V$ has
+no equally compact closed form (the $\omega_{\theta}$ component makes the
+integrand a polynomial of higher degree), so it is evaluated by adaptive
+quadrature of the symbolic vorticity components. Over the window
+$t\in[0,0.999]$ it grows from $14.0$ to $2.32\times 10^{2}$, i.e.\ by about
+a factor of $17$, reflecting the $s^{-3/4}$ growth of the peak vorticity
+\eqref{eq:winf} combined with the shrinking volume over which it is
+concentrated. The Beale--Kato--Majda functional $\int_{0}^{T}
+\|\om\|_{\infty}\,\mathrm{d}t$ \cite{BKM1984} is the canonical regularity
+barcode of a candidate blow-up: Euler solutions can only lose regularity if
+this integral diverges. For the model, the measured value over
+$t\in[0,0.999]$ is $42.3$, finite and dominated by the $\varepsilon$-floor
+near $t=T$; analytically, the rate $s^{-3/4}$ of \eqref{eq:winf} is
+integrable at $s=0$, so the BKM integral converges even in the
+$\varepsilon\to 0$ limit. The model is thus \emph{consistent with
+regularity} in exactly the sense the BKM criterion prescribes: nothing in
+its behaviour obstructs the extension of the solution beyond $T$, and the
+velocity amplification is a property of the manufactured force, not of the
+unforced dynamics. We regard this as the correct honest reading of any
+``finite-time amplification'' claim attached to a reduced model.
+
+\subsection{Reynolds-number trajectory}
+
+The swirl Reynolds number $Re = V\ell/\nu = (V_{0}\ell_{0}/\nu)\,
+s^{-1/4}$ grows from $0.20$ at $t=0$ to only $1.12$ at $t=0.99\,T$
+(Table~\ref{tab:params} values). The model's amplification phase therefore
+spends almost its entire life at laminar-level Reynolds numbers and crosses
+$\mathcal{O}(1)$ only in the final time decade; viscosity remains comparable
+to radial transport throughout, in agreement with the scaling discussion of
+the source analysis. This is a deliberate consequence of the exponents: the
+construction amplifies velocity faster than it shrinks the core
+($\beta < 1/2$), so $Re$ grows only as $s^{-1/4}$ rather than tracking the
+velocity itself. For solver-verification applications this is a virtue ---
+the manufactured field never demands turbulence modelling---while for
+physical interpretation it marks the model as a kinematic idealization of
+the concentration geometry rather than a high-Reynolds-number vortex
+simulation.

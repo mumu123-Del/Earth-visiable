@@ -1,0 +1,62 @@
+\section{Introduction}\label{sec:intro}
+
+The question of whether the three-dimensional incompressible Navier--Stokes
+equations can develop finite-time singularities from smooth data remains the
+most celebrated open problem of mathematical fluid dynamics. The Clay
+Mathematics Institute formulation \cite{Clay2000} asks for either a proof of
+global regularity or a demonstration of breakdown for suitable smooth initial
+data and smooth forcing. A recent technical report from OpenAI
+\cite{OpenAI2025} claims to settle the second alternative by constructing a
+smooth, compactly supported body force for which the solution starts from
+rest, retains bounded kinetic energy, and yet develops unbounded velocity at
+a prescribed time $T$. That construction is emphatically \emph{not} a closed
+formula: it is a long constructive proof built from similarity profiles,
+oscillatory correction pulses, stress-cancellation identities, iterative
+residual flattening, and a final localization step, carried out in cylindrical
+coordinates around a concentrating, swirling, axially strained core.
+
+The present report does not attempt to compress that construction into a
+single elementary expression. Instead, we follow the engineering route that
+the source analysis recommends: build a \emph{reduced analytical vortex
+model} that captures the essential geometry of the construction---a
+shrinking radial core, an intensifying axial strain, an amplifying swirl,
+exact incompressibility, and finite energy---and treat the model with full
+analytical rigor in every respect that can be made rigorous. The result is a
+closed-form velocity and pressure field that can be evaluated directly in
+Python, MATLAB, or a spreadsheet, together with a body force obtained by
+symbolic differentiation that makes the field an \emph{exact} solution of the
+forced Navier--Stokes equations by construction. This is precisely the Method
+of Manufactured Solutions (MMS), a standard and well-regarded technique for
+verifying fluid solvers \cite{Roache2002}.
+
+The report makes a sharp distinction that is often blurred in informal
+discussions of analytical vortex formulas. Without the back-calculated force,
+our fields form a reduced-order approximation whose Navier--Stokes residual
+is $\mathcal{O}(10^{2})$--$\mathcal{O}(10^{3})$ in dimensional units near the
+concentration time; with the force included, the residual vanishes to
+finite-difference accuracy, and we prove this numerically with a
+second-order convergence study. No claim is made that the model exhibits a
+true unforced singularity: the amplification is regularized by the
+engineering parameter $\varepsilon$, and the Beale--Kato--Majda functional
+$\int \|\om\|_{\infty}\,\mathrm{d}t$ remains finite \cite{BKM1984}, which is
+consistent with the model's enforced regularity.
+
+Two companion models are provided and cross-validated. Model~1 is the
+classical Lamb--Oseen viscous vortex \cite{Lamb1932, Saffman1992}, an exact
+unforced solution of the two-dimensional Navier--Stokes equations that serves
+as the physically conventional baseline of a spreading core. Model~2 is the
+concentrating manufactured vortex described above, which realizes the opposite
+behaviour: a core that contracts in remaining time $s=(T-t)/T+\varepsilon$
+with radial and axial exponents $\beta=1/4$ and $\delta=1/2$, and a swirl
+amplitude growing like $s^{-1/2}$. All closed forms were derived and checked
+symbolically with SymPy, and all integral diagnostics (kinetic energy,
+enstrophy, vorticity maxima, Reynolds number) were verified by independent
+quadrature. The remainder of the report details the governing equations and
+the manufactured-solution principle (Section~\ref{sec:forced}), the model
+construction (Section~\ref{sec:model}), the symbolic forcing
+(Section~\ref{sec:forcing}), integral diagnostics
+(Section~\ref{sec:diagnostics}), the Lamb--Oseen baseline
+(Section~\ref{sec:lo}), the numerical verification programme
+(Section~\ref{sec:verification}), a discussion of the figures
+(Section~\ref{sec:results}), and limitations and conclusions
+(Section~\ref{sec:conclusions}).

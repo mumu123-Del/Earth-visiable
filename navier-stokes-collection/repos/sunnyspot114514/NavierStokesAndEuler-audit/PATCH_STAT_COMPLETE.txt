@@ -1,0 +1,17 @@
+ NavierStokes/ActualCandidateAssembly.lean      |   3 +-
+ NavierStokes/CandidateConsequences.lean        |   5 +-
+ NavierStokes/CandidateFromLimits.lean          |  35 ++++-
+ NavierStokes/GermCandidateAssembly.lean        |   1 +
+ NavierStokes/MixedCandidateWitness.lean        |   1 +
+ NavierStokes/MixedPeriodicAssembly.lean        |  16 +-
+ NavierStokes/R3.lean                           |   1 +
+ NavierStokes/R3/BreakdownBridge.lean           | 155 +++++++++++++++++++
+ NavierStokes/R3/CompactEnergy.lean             | 109 ++++++++++---
+ NavierStokes/R3/FullBreakdown.lean             |  28 ++++
+ NavierStokes/R3/LocalizedDifferenceEnergy.lean | 130 +++++++++++++---
+ NavierStokes/R3/R3CandidateScaling.lean        | 137 +++++++++++++++++
+ NavierStokes/R3/R3CompetitorAntiScaling.lean   | 205 +++++++++++++++++++++++++
+ NavierStokes/R3/R3LebesgueDilation.lean        |  63 ++++++++
+ NavierStokes/R3/R3SpatialViscosityScaling.lean | 195 +++++++++++++++++++++++
+ NavierStokes/R3ActualCandidate.lean            |  16 +-
+ 16 files changed, 1046 insertions(+), 54 deletions(-)

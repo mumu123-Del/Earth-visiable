@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    @page { size: 794px 1123px; margin: 0; }
+    :root {
+      --c-bg: #162032;
+      --c-accent: #8B7E5A;
+      --c-text: #FFFFFF;
+      --c-muted: #8898A8;
+      --c-footer: #607080;
+    }
+    html, body { margin: 0; padding: 0; width: 794px; height: 1123px; background: var(--c-bg); color: var(--c-text); font-family: 'Inter', sans-serif; }
+    @media screen {
+      html { height: auto; display: flex; justify-content: center; min-height: 100vh; background: var(--c-bg); }
+      body { transform-origin: top center; scale: min(1, calc(100vw / 794), calc(100vh / 1123)); margin: 0 auto; box-shadow: 0 0 60px rgba(0,0,0,0.3); }
+    }
+    .cover { width: 794px; height: 1123px; position: relative; box-sizing: border-box; }
+    .vline { position: absolute; left: 40px; top: 76px; bottom: 76px; width: 2.5px; background: var(--c-accent); }
+    .content { position: absolute; left: 83px; right: 76px; top: 0; bottom: 0; }
+    .label { position: absolute; top: 132px; font-size: 9pt; color: var(--c-accent); letter-spacing: 3px; text-transform: uppercase; font-family: 'Inter', sans-serif; }
+    .title { position: absolute; top: 210px; font-size: 26pt; font-weight: 700; line-height: 1.32; font-family: 'Playfair Display', serif; color: var(--c-text); max-width: 600px; }
+    .subtitle { position: absolute; top: 530px; font-size: 12pt; line-height: 1.55; color: var(--c-muted); max-width: 520px; }
+    .authors { position: absolute; top: 700px; font-size: 12pt; color: var(--c-text); }
+    .institution { position: absolute; top: 742px; font-size: 10pt; color: var(--c-muted); line-height: 1.4; }
+    .keywords { position: absolute; top: 830px; font-size: 9pt; color: var(--c-footer); letter-spacing: 1px; max-width: 560px; line-height: 1.6; }
+    .footer { position: absolute; bottom: 76px; left: 0; right: 0; display: flex; justify-content: space-between; font-size: 9pt; color: var(--c-footer); }
+  </style>
+</head>
+<body>
+  <div class="cover">
+    <div class="vline"></div>
+    <div class="content">
+      <div class="label">Technical Report &middot; Reduced Analytical Vortex Models</div>
+      <div class="title">An Analytical Concentrating&#8209;Vortex Model Inspired by Finite&#8209;Time Navier&ndash;Stokes Blow&#8209;Up Constructions</div>
+      <div class="subtitle">A closed-form, exactly incompressible Gaussian strain cell with self-similar swirl and OpenAI-inspired anisotropic contraction, promoted to an exact forced Navier&ndash;Stokes solution through symbolically derived manufactured forcing &mdash; with bounded kinetic energy, a finite Beale&ndash;Kato&ndash;Majda functional, and full finite-difference verification against a Lamb&ndash;Oseen baseline.</div>
+      <div class="authors">Prepared by Z.ai (GLM)</div>
+      <div class="institution">Automated Research &amp; Technical Report Pipeline</div>
+      <div class="keywords">KEYWORDS&mdash;NAVIER&ndash;STOKES&nbsp;&middot; MANUFACTURED&nbsp;SOLUTIONS&nbsp;&middot; VORTEX&nbsp;DYNAMICS&nbsp;&middot; LAMB&ndash;OSEEN</div>
+      <div class="footer">
+        <span>Report VRM-2026-01 &middot; Model Code: vortex_model package (Python)</span>
+        <span>September 2026</span>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

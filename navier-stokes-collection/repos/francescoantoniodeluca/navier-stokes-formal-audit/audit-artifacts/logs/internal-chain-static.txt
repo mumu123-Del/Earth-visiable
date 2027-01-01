@@ -1,0 +1,12 @@
+NavierStokes/ComparatorTheorem.lean:48:theorem navier_stokes_breakdown_periodic (ν : ℝ) (hν : ν > 0) :
+NavierStokes/ComparatorTheorem.lean:53:  obtain ⟨u, p, f, h⟩ := ActualCandidateAssembly.selected_candidate
+NavierStokes/ComparatorR3Theorem.lean:36:theorem navier_stokes_breakdown_R3 (ν : ℝ) (hν : ν > 0) :
+NavierStokes/ComparatorR3Theorem.lean:41:  obtain ⟨u, p, f, h⟩ := R3CompactCandidate.selected_compact_candidate
+NavierStokes/R3ActualCandidate.lean:18:theorem selected_compact_candidate :
+NavierStokes/ActualCandidateAssembly.lean:1183:theorem selected_candidate : ProblemStatement.candidateStatement := by
+NavierStokes/ComparatorSolution.lean:16:theorem navier_stokes_breakdown_R3 (nu : ℝ) (hnu : nu > 0) :
+NavierStokes/ComparatorSolution.lean:20:  exact ComparatorBridge.navier_stokes_breakdown_R3 nu hnu
+NavierStokes/ComparatorSolution.lean:23:theorem navier_stokes_breakdown_periodic (nu : ℝ) (hnu : nu > 0) :
+NavierStokes/ComparatorSolution.lean:27:  exact ComparatorBridge.navier_stokes_breakdown_periodic nu hnu
+NavierStokes/ComparatorSolution.lean:31:#print axioms NavierStokes.Comparator.navier_stokes_breakdown_R3
+NavierStokes/ComparatorSolution.lean:32:#print axioms NavierStokes.Comparator.navier_stokes_breakdown_periodic

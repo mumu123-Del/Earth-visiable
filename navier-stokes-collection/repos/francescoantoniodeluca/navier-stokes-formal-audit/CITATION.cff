@@ -1,0 +1,31 @@
+cff-version: 1.2.0
+message: >-
+  If you use, discuss, adapt, or materially rely on this audit in academic or
+  technical work, please cite it using the metadata below. Citation of this
+  audit does not replace appropriate citation of the upstream OpenAI work or
+  other third-party sources.
+title: "Independent Verification of OpenAI's Navier–Stokes Formal Proof"
+type: software
+authors:
+  - family-names: "De Luca"
+    given-names: "Francesco Antonio"
+repository-code: "https://github.com/francescoantoniodeluca/navier-stokes-formal-audit"
+url: "https://github.com/francescoantoniodeluca/navier-stokes-formal-audit"
+abstract: >-
+  Independent reproducibility and semantic audit of OpenAI's Lean
+  formalization of Navier–Stokes alternatives (C) and (D), including
+  Comparator, nanoda, Lean kernel verification, and an independently
+  formalized bridge to the Clay/Fefferman statement. Original audit
+  Lean/source code is licensed under Apache-2.0; original written audit
+  material is licensed under CC-BY-4.0. Third-party material retains its
+  original terms.
+version: 1.0.1
+date-released: "2026-09-12"
+references:
+  - title: "NavierStokesAndEuler"
+    type: software
+    authors:
+      - name: "OpenAI"
+    repository-code: "https://github.com/openai/NavierStokesAndEuler"
+    url: "https://github.com/openai/NavierStokesAndEuler/commit/8937a8f4cbc7abaab5e9e97d1cc7f5d2319d9538"
+    commit: "8937a8f4cbc7abaab5e9e97d1cc7f5d2319d9538"

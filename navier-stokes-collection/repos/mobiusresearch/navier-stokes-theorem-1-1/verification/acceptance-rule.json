@@ -1,0 +1,22 @@
+{
+  "schema": "theorem-1-1-acceptance-rule/1",
+  "source_commit": "8937a8f4cbc7abaab5e9e97d1cc7f5d2319d9538",
+  "target": "Theorem11Verification.theorem_1_1",
+  "freeze_sha256": "4da0e95366e8763ca464a1df6b196e9642a6fcb3c00dc82d5d291d196119944e",
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "positive_markers": [
+    "nanoda kernel accepts the solution",
+    "Lean default kernel accepts the solution",
+    "Your solution is okay!",
+    "Main processes terminated with: code=exited, status=0/SUCCESS"
+  ],
+  "negative_markers": {
+    "weaker": "Challenge and solution theorem statement do not match: 'Theorem11Verification.theorem_1_1'",
+    "unproved": "Illegal axiom detected: 'sorryAx'"
+  },
+  "scope": "Artifact integrity and recorded execution assessment; not a new proof-kernel execution or a prose-equivalence proof."
+}

@@ -1,0 +1,38 @@
+======================================================================
+DIRECTIVE 3: 5-MOMENT JACOBIAN NON-DIMENSIONALIZATION AUDIT
+OpenAI Navier-Stokes — Appendix B.8 / Lemma 8.7
+======================================================================
+
+--- Condition Number vs. X_R (lambda = 0.1): Raw vs Non-Dimensionalized ---
+         X_R        kappa(A) [Raw]      kappa(B) [Non-Dim]        Interpretation
+  ----------  --------------------  ----------------------  --------------------
+         1.0          4.106371e+05            4.106371e+05               Bounded
+         2.0          8.047812e+06            4.106371e+05               Bounded
+         5.0          9.285269e+09            4.106371e+05               Bounded
+        10.0          2.359489e+12            4.106371e+05               Bounded
+        20.0          6.037494e+14            4.106371e+05               Bounded
+        50.0          9.212339e+17            4.106371e+05               Bounded
+       100.0          2.359762e+20            4.106371e+05               Bounded
+       200.0          6.034111e+22            4.106371e+05               Bounded
+       500.0          7.219228e+25            4.106371e+05               Bounded
+      1000.0          1.784443e+28            4.106371e+05               Bounded
+
+======================================================================
+SUMMARY: NON-DIMENSIONALIZATION AUDIT RESULTS
+======================================================================
+
+  PEER-REVIEW VERIFICATION FINDINGS:
+  
+  1. Raw SVD of the moment matrix A produces a massive condition number (kappa ~ 10^28)
+     merely because its entries integrate terms spanning physical dimensions X_R^0 to X_R^8.
+  
+  2. Factoring A = D * B * D where D = diag(1, X_R^2, X_R^4, X_R, X_R^3) isolates the
+     dimensional scaling. The non-dimensionalized matrix B is COMPLETELY INDEPENDENT of X_R.
+  
+  3. Condition number of the non-dimensionalized system B:
+     kappa(B) ≈ 4.1064e+05  (STABLE AND BOUNDED FOR ALL X_R)
+  
+  CONCLUSION: The 10^28 condition number is a classic numerical artifact of feeding an
+  unscaled dimensional matrix into a floating-point solver. Proper non-dimensionalization
+  eliminates the X_R dependence entirely. The claim of Jacobian thermal instability is invalid.
+

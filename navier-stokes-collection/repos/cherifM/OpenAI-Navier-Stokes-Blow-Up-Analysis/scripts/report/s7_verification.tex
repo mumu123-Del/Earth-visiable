@@ -1,0 +1,112 @@
+\section{Numerical Verification Programme}\label{sec:verification}
+
+The correctness of the model rests on five independent numerical checks,
+labelled N1--N5. They probe the symbolic pipeline, the manufactured force,
+incompressibility, the Lamb--Oseen baseline, and the integral time
+histories; their results are summarized in Table~\ref{tab:checks} and the
+convergence data are collected in Table~\ref{tab:convergence} and
+Fig.~\ref{fig:verification}.
+
+\textbf{N1---pipeline consistency.} The analytic Cartesian velocity of
+the model and the velocity lambdified from the symbolic streamfunction
+derivatives are evaluated at probe points spanning the core, the axis, and
+the far field; the maximum componentwise discrepancy is
+$2.2\times 10^{-16}$, i.e.\ machine precision. Any transcription error
+between the symbolic and hand-coded layers would inflate this number by
+many orders of magnitude.
+
+\textbf{N2---manufactured-force verification.} This is the central test.
+On the plane $y=0$ and at time $t=0.9\,T$, the momentum residual
+\eqref{eq:residual} is assembled with second-order central finite
+differences applied to the \emph{analytic} fields---including a thin
+three-point box in $y$ so that all three Cartesian components of every
+operator are exercised---and compared against the symbolic force. At the
+finest spacing $h=0.0125$ the discrepancy is $1.86$, down from $96.8$ at
+$h=0.1$; the observed convergence rates $1.82 \to 1.89 \to 1.99$ approach
+the theoretical $\mathcal{O}(h^{2})$ (the pre-asymptotic flattening at
+coarse $h$ is expected because the core half-width $\ell\approx 0.11$ is
+resolved by only a few points at $h=0.1$). The test establishes that
+$\mathcal{R}[\mathbf{u},p]$ and $\mathbf{f}_{\mathrm{sym}}$ are the same
+field to discretization accuracy, which is precisely the manufactured-
+solution claim.
+
+\textbf{N3---discrete incompressibility.} The same finite-difference
+machinery evaluates $\nabla_{h}\cdot\mathbf{u}$; the norm decreases from
+$1.76$ to $3.40\times 10^{-2}$ over the refinement sequence with rates
+$1.77 \to 1.94 \to 1.98$, confirming that the analytic field is
+solenoidal to truncation order despite the operators acting componentwise
+in Cartesian coordinates.
+
+\textbf{N4---Lamb--Oseen exactness.} For the unforced 2D baseline, the
+full residual (time derivative, convection, viscosity, pressure gradient)
+assembled at $t=3$ gives $1.08\times 10^{-6}$ at $h=0.05$ and
+$2.72\times 10^{-7}$ at $h=0.025$---a refinement ratio of $3.98$,
+indistinguishable from the ideal $4$ of second order. This calibrates the
+residual operators against a textbook-exact solution
+\cite{Lamb1932} and demonstrates that the operators, not the model,
+dominate N2's error budget.
+
+\textbf{N5---time histories.} The closed-form energy
+\eqref{eq:energy}, quadrature enstrophy, pointwise vorticity maximum, and
+Reynolds number are tabulated on a $400$-point time grid and exported for
+the figures; the resulting ranges are $E_{k}\in[0.1116,\,0.2261]$,
+$\mathcal{Z}\in[14.0,\,232]$,
+$\|\om\|_{\infty}\in[10.0,\,1.78\times 10^{3}]$,
+$Re\in[0.20,\,1.12]$, and the BKM integral $\int\|\om\|_{\infty}
+\mathrm{d}t = 42.3$.
+
+\begin{table}[htbp]
+\centering
+\caption{Summary of the verification checks. Residual norms are
+$\infty$-norms; N2--N4 converge at $\mathcal{O}(h^{2})$
+(Fig.~\ref{fig:verification}).}
+\label{tab:checks}
+\begin{tabularx}{\textwidth}{l X l}
+\toprule
+Check & Quantity & Result \\
+\midrule
+N1 & analytic vs.\ symbolic velocity, $\max\lvert\Delta u\rvert$ &
+$2.2\times 10^{-16}$ \\
+N2 & $\lvert\lvert \mathcal{R}_{FD}(\mathbf{u},p) -
+\mathbf{f}_{\mathrm{sym}}\rvert\rvert_{\infty}$ at $t=0.9\,T$ &
+$96.8 \to 1.86$ ($h: 0.1 \to 0.0125$) \\
+N3 & $\lvert\lvert \nabla_{h}\cdot\mathbf{u}
+\rvert\rvert_{\infty}$ at $t=0.9\,T$ &
+$1.76 \to 3.40\times 10^{-2}$ \\
+N4 & 2D Lamb--Oseen unforced residual at $t=3$ &
+$1.08\times 10^{-6} \to 2.72\times 10^{-7}$ \\
+N5 & $E_{k}$, $\mathcal{Z}$, $\lvert\lvert\om\rvert\rvert_{\infty}$,
+$Re$, BKM & bounded $E_{k}$; BKM $=42.3$ (finite) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Refinement study at $t=0.9\,T$, $y=0$ plane (checks N2 and N3).
+Rates are $\log_{2}$ of successive reduction.}
+\label{tab:convergence}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}} l c c c c}
+\toprule
+$h$ & $\lvert\lvert\mathcal{R}_{FD}-\mathbf{f}_{\mathrm{sym}}
+\rvert\rvert_{\infty}$ & rate &
+$\lvert\lvert\nabla_{h}\cdot\mathbf{u}\rvert\rvert_{\infty}$ & rate \\
+\midrule
+$0.1$    & $96.78$    &--- & $1.757\times 10^{0}$ &---\\
+$0.05$   & $27.41$    & 1.82 & $5.165\times 10^{-1}$ & 1.77 \\
+$0.025$  & $7.391$    & 1.89 & $1.346\times 10^{-1}$ & 1.94 \\
+$0.0125$ & $1.861$    & 1.99 & $3.400\times 10^{-2}$ & 1.98 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{fig4_verification.pdf}
+\caption{Finite-difference verification. (a)~Manufactured-vortex checks
+N2/N3 against grid spacing $h$ with $\mathcal{O}(h^{2})$ reference lines;
+the unforced residual $\lvert\lvert\mathbf{f}\rvert\rvert_{\infty}\approx
+5\times 10^{2}$ at this instant marks the scale that the manufactured force
+cancels. (b)~Lamb--Oseen baseline N4 with observed order $2.00$.}
+\label{fig:verification}
+\end{figure}

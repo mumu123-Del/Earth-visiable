@@ -1,0 +1,13 @@
+{
+  "challenge_module": "ComparatorChallenges.Theorem11",
+  "solution_module": "NavierStokes.Theorem11Unproved",
+  "enable_nanoda": true,
+  "theorem_names": [
+    "Theorem11Verification.theorem_1_1"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

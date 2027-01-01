@@ -1,0 +1,2 @@
+Audit source scan: ClaySpec.lean Gap.lean Adapter.lean
+RESULT: no forbidden placeholders, custom axioms, or unsafe declarations found

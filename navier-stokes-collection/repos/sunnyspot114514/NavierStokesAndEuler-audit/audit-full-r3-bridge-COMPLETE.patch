@@ -1,0 +1,1472 @@
+diff --git a/NavierStokes/ActualCandidateAssembly.lean b/NavierStokes/ActualCandidateAssembly.lean
+index 820bd41..ed24234 100644
+--- a/NavierStokes/ActualCandidateAssembly.lean
++++ b/NavierStokes/ActualCandidateAssembly.lean
+@@ -1136,6 +1136,7 @@ def Witness (B N0 : ℕ) (hN : ActualCarrierGeometry.geometricThreshold ≤ N0)
+         (TimeLocalization.activatedVelocity (MixedPeriodicAssembly.periodicVelocity ASum BSum))
+         (TimeLocalization.activatedPressure (SpatialLocalization.periodicPressure PSum)) forcing ∧
+       ContDiff ℝ ∞ forcing ∧
++      (∀ t : ℝ, t ≤ (1 / 4 : ℝ) → ∀ x : Space, forcing (t, x) = 0) ∧
+       CandidateConsequences.Consequences
+         (TimeLocalization.activatedVelocity (MixedPeriodicAssembly.periodicVelocity ASum BSum))
+         (TimeLocalization.activatedPressure (SpatialLocalization.periodicPressure PSum)) forcing ∧
+@@ -1181,7 +1182,7 @@ theorem selected_witness :
+     ActualCandidateConstruction.selectedThreshold_geometry
+ 
+ theorem selected_candidate : ProblemStatement.candidateStatement := by
+-  obtain ⟨a, _, ea, eb, ep, forcing, hc, _⟩ := selected_witness
++  obtain ⟨a, _, ea, eb, ep, forcing, hc, _, _⟩ := selected_witness
+   exact ⟨_, _, forcing, hc⟩
+ 
+ end NavierStokes.ActualCandidateAssembly
+diff --git a/NavierStokes/CandidateConsequences.lean b/NavierStokes/CandidateConsequences.lean
+index 5f3eae7..0929b8c 100644
+--- a/NavierStokes/CandidateConsequences.lean
++++ b/NavierStokes/CandidateConsequences.lean
+@@ -197,6 +197,7 @@ theorem mixed_exists_force_with_consequences {A v : VelocityField} {p : Pressure
+       CandidateProperties (TimeLocalization.activatedVelocity (MixedPeriodicAssembly.periodicVelocity A v))
+         (TimeLocalization.activatedPressure (SpatialLocalization.periodicPressure p)) F ∧
+       ContDiff ℝ ∞ F ∧
++      (∀ t : ℝ, t ≤ (1 / 4 : ℝ) → ∀ x : Space, F (t, x) = 0) ∧
+       Consequences (TimeLocalization.activatedVelocity (MixedPeriodicAssembly.periodicVelocity A v))
+         (TimeLocalization.activatedPressure (SpatialLocalization.periodicPressure p)) F ∧
+       Tendsto (fun t => PeriodicSobolev.derivativeH3Norm (fun x =>
+@@ -209,8 +210,8 @@ theorem mixed_exists_force_with_consequences {A v : VelocityField} {p : Pressure
+               C * (1 + t) ^ (-K)) ∧
+       (∀ n : ℕ, ∀ x : Space, iteratedFDeriv ℝ n F (1, x) =
+         MixedPeriodicAssembly.boundaryLimits A v p eA ev ep x n) := by
+-  obtain ⟨F, hc, hF, hjet⟩ := MixedPeriodicAssembly.exists_candidate_force hA hv hp hd hz eA ev ep haxis
+-  exact ⟨F, hc, hF, consequences_of_candidate hc,
++  obtain ⟨F, hc, hF, hzero, hjet⟩ := MixedPeriodicAssembly.exists_candidate_force hA hv hp hd hz eA ev ep haxis
++  exact ⟨F, hc, hF, hzero, consequences_of_candidate hc,
+     h3_tendsto_of_speed_tendsto hc (fun _ => 0) (mixed_activated_speed_tendsto haxis),
+     full_forceMixed_decay hc hF, hjet⟩
+ 
+diff --git a/NavierStokes/CandidateFromLimits.lean b/NavierStokes/CandidateFromLimits.lean
+index 21cc676..bbe9b89 100644
+--- a/NavierStokes/CandidateFromLimits.lean
++++ b/NavierStokes/CandidateFromLimits.lean
+@@ -1,6 +1,7 @@
+ import NavierStokes.PastExtension
+ import NavierStokes.SpacetimeGluing
+ import NavierStokes.CompactForceDecay
++import NavierStokes.ResidualRegularity
+ 
+ /-!
+ # Conditional candidate construction from actual residual derivative limits
+@@ -21,7 +22,7 @@ open scoped Topology ContDiff
+ 
+ namespace NavierStokes.CandidateFromLimits
+ 
+-open ProblemStatement TimeLocalization
++open ProblemStatement TimeLocalization SmoothCutoffs
+ 
+ /-- Fill in the endpoint trace after extending the activated residual to
+ negative times by the construction in `PastExtension`. -/
+@@ -121,6 +122,33 @@ theorem force_zero_nonpos {t : ℝ} (ht : t ≤ 0) (x : Space) :
+   rw [force_eq_pastResidual u p hu hp L hlim (by linarith) x]
+   exact PastExtension.pastResidual_zero_nonpos u p ht x
+ 
++/-- The activated residual (hence the glued force) vanishes on a definite
++initial interval inside the time-switch flat region. -/
++theorem force_zero_of_le_quarter {t : ℝ} (ht : t ≤ 1 / 4) (x : Space) :
++    force u p hu hp L hlim (t, x) = 0 := by
++  by_cases hle : t ≤ 0
++  · rw [force_eq_pastResidual u p hu hp L hlim (by linarith) x]
++    exact PastExtension.pastResidual_zero_nonpos u p hle x
++  · have hpos : 0 < t := lt_of_not_ge hle
++    have htI : t ∈ Ioo (0 : ℝ) 1 := ⟨hpos, by linarith⟩
++    have habs : |t| ≤ 3 / 8 := by
++      rw [abs_of_pos hpos]
++      linarith
++    have htlt : |t| < 3 / 8 := by
++      rw [abs_of_pos hpos]
++      linarith
++    have hχ : timeSwitch t = 0 := timeSwitch_zero_of_abs_le habs
++    have hder : deriv timeSwitch t = 0 := by
++      have he : timeSwitch =ᶠ[𝓝 t] fun _ => 0 := by
++        have hnhds : {s : ℝ | |s| < 3 / 8} ∈ 𝓝 t :=
++          (isOpen_lt continuous_abs continuous_const).mem_nhds htlt
++        filter_upwards [hnhds] with s hs
++        exact timeSwitch_zero_of_abs_le hs.le
++      simpa using he.deriv_eq
++    rw [force_eq_activated_residual u p hu hp L hlim hpos.le htI.2 x,
++      activated_residual_formula u p hu hp t htI x, hχ, hder]
++    simp
++
+ theorem force_time_support : CompactFutureTimeSupport (force u p hu hp L hlim) :=
+   ⟨2, by norm_num, fun t ht x => force_zero_from u p hu hp L hlim ht x⟩
+ 
+@@ -191,6 +219,7 @@ theorem exists_candidate_force
+     ∃ F : VelocityField,
+       CandidateProperties (activatedVelocity u) (activatedPressure p) F ∧
+       ContDiff ℝ ∞ F ∧ UnitSpatialPeriodsOn univ F ∧
++      (∀ t : ℝ, t ≤ (1 / 4 : ℝ) → ∀ x : Space, F (t, x) = 0) ∧
+       (∀ t : ℝ, 2 ≤ t → ∀ x : Space, F (t, x) = 0) ∧
+       (∀ n : ℕ, ∀ x : Space, iteratedFDeriv ℝ n F (1, x) = L x n) ∧
+       (∀ m : ℕ, ∀ K : ℝ, 0 ≤ K → ∃ C : ℝ, 0 < C ∧
+@@ -201,7 +230,9 @@ theorem exists_candidate_force
+   refine ⟨force u p hu hp L hlim,
+     candidate_properties u p hu hp L hlim huper hpper hdiv hunbounded,
+     force_smooth u p hu hp L hlim, force_periodic u p hu hp L hlim huper hpper,
+-    ?_, force_boundary_jets u p hu hp L hlim, ?_⟩
++    ?_, ?_, force_boundary_jets u p hu hp L hlim, ?_⟩
++  · intro t ht x
++    exact force_zero_of_le_quarter u p hu hp L hlim ht x
+   · intro t ht x
+     exact force_zero_from u p hu hp L hlim ht x
+   · intro m K hK
+diff --git a/NavierStokes/GermCandidateAssembly.lean b/NavierStokes/GermCandidateAssembly.lean
+index 14fd285..77a0a7b 100644
+--- a/NavierStokes/GermCandidateAssembly.lean
++++ b/NavierStokes/GermCandidateAssembly.lean
+@@ -204,6 +204,7 @@ theorem exists_candidate_witness_of_finite_stages (upper : ℝ) (bandFloor : ℕ
+           (TimeLocalization.activatedVelocity (MixedPeriodicAssembly.periodicVelocity ASum BSum))
+           (TimeLocalization.activatedPressure (SpatialLocalization.periodicPressure PSum)) forcing ∧
+         ContDiff ℝ ∞ forcing ∧
++        (∀ t : ℝ, t ≤ (1 / 4 : ℝ) → ∀ x : Space, forcing (t, x) = 0) ∧
+         CandidateConsequences.Consequences
+           (TimeLocalization.activatedVelocity (MixedPeriodicAssembly.periodicVelocity ASum BSum))
+           (TimeLocalization.activatedPressure (SpatialLocalization.periodicPressure PSum)) forcing ∧
+diff --git a/NavierStokes/MixedCandidateWitness.lean b/NavierStokes/MixedCandidateWitness.lean
+index 82c26d6..bcfde8f 100644
+--- a/NavierStokes/MixedCandidateWitness.lean
++++ b/NavierStokes/MixedCandidateWitness.lean
+@@ -82,6 +82,7 @@ theorem exists_candidate_witness_of_finite_stages (upper : ℝ) (bandFloor : ℕ
+           (TimeLocalization.activatedVelocity (MixedPeriodicAssembly.periodicVelocity ASum BSum))
+           (TimeLocalization.activatedPressure (SpatialLocalization.periodicPressure PSum)) forcing ∧
+         ContDiff ℝ ∞ forcing ∧
++        (∀ t : ℝ, t ≤ (1 / 4 : ℝ) → ∀ x : Space, forcing (t, x) = 0) ∧
+         CandidateConsequences.Consequences
+           (TimeLocalization.activatedVelocity (MixedPeriodicAssembly.periodicVelocity ASum BSum))
+           (TimeLocalization.activatedPressure (SpatialLocalization.periodicPressure PSum)) forcing ∧
+diff --git a/NavierStokes/MixedPeriodicAssembly.lean b/NavierStokes/MixedPeriodicAssembly.lean
+index cdf0ce2..cdf0b43 100644
+--- a/NavierStokes/MixedPeriodicAssembly.lean
++++ b/NavierStokes/MixedPeriodicAssembly.lean
+@@ -349,6 +349,7 @@ theorem exists_candidate_force {A v : VelocityField} {p : PressureField}
+       CandidateProperties (TimeLocalization.activatedVelocity (periodicVelocity A v))
+         (TimeLocalization.activatedPressure (SpatialLocalization.periodicPressure p)) F ∧
+       ContDiff ℝ ∞ F ∧
++      (∀ t : ℝ, t ≤ (1 / 4 : ℝ) → ∀ x : Space, F (t, x) = 0) ∧
+       (∀ n : ℕ, ∀ x : Space,
+         iteratedFDeriv ℝ n F (1, x) = boundaryLimits A v p eA ev ep x n) := by
+   have hu : ContDiffOn ℝ ∞ (periodicVelocity A v) preSingularDomain :=
+@@ -359,13 +360,15 @@ theorem exists_candidate_force {A v : VelocityField} {p : PressureField}
+   let L := boundaryLimits A v p eA ev ep
+   have hlim := boundaryLimits_locallyUniform hz eA ev ep
+   refine ⟨CandidateFromLimits.force _ _ hu hpc L hlim, ?_,
+-    CandidateFromLimits.force_smooth _ _ hu hpc L hlim,
++    CandidateFromLimits.force_smooth _ _ hu hpc L hlim, ?_,
+     CandidateFromLimits.force_boundary_jets _ _ hu hpc L hlim⟩
+-  apply CandidateFromLimits.candidate_properties _ _ hu hpc L hlim
+-    (periodicVelocity_periodic A v _) (SpatialLocalization.periodicPressure_periodic p _) ?_
+-    (periodicVelocity_speed_unbounded haxis)
+-  intro t ht x
+-  exact periodicVelocity_divergence_free hA hv hd ht.2 x
++  · apply CandidateFromLimits.candidate_properties _ _ hu hpc L hlim
++      (periodicVelocity_periodic A v _) (SpatialLocalization.periodicPressure_periodic p _) ?_
++      (periodicVelocity_speed_unbounded haxis)
++    intro t ht x
++    exact periodicVelocity_divergence_free hA hv hd ht.2 x
++  · intro t ht x
++    exact CandidateFromLimits.force_zero_of_le_quarter _ _ hu hpc L hlim ht x
+ 
+ /-- The actual angular stage sum, with the manuscript's implicit physical
+ similarity scale and the same cutoff schedule as the other components. -/
+@@ -401,6 +404,7 @@ theorem exists_force_for_angular_stages {h : ℝ} (hh : 0 < h) (hh1 : h < 1 / 2)
+         (TimeLocalization.activatedVelocity (periodicVelocity A (angularDiagonal h a D)))
+         (TimeLocalization.activatedPressure (SpatialLocalization.periodicPressure p)) F ∧
+       ContDiff ℝ ∞ F ∧
++      (∀ t : ℝ, t ≤ (1 / 4 : ℝ) → ∀ x : Space, F (t, x) = 0) ∧
+       (∀ n : ℕ, ∀ x : Space,
+         iteratedFDeriv ℝ n F (1, x) = boundaryLimits A (angularDiagonal h a D) p eA ev ep x n) := by
+   have hv : ContDiffOn ℝ ∞ (angularDiagonal h a D) (SpacetimeEndpoint.openPast 1) :=
+diff --git a/NavierStokes/R3.lean b/NavierStokes/R3.lean
+index 108608d..7a8356a 100644
+--- a/NavierStokes/R3.lean
++++ b/NavierStokes/R3.lean
+@@ -1,5 +1,6 @@
+ import NavierStokes.R3.WholeSpaceUniqueness
+ import NavierStokes.ComparatorR3Theorem
++import NavierStokes.R3.BreakdownBridge
+ 
+ /-!
+ Whole-space comparison ported from the verified Lean 4.19.0 R³ archive.
+diff --git a/NavierStokes/R3/BreakdownBridge.lean b/NavierStokes/R3/BreakdownBridge.lean
+new file mode 100644
+index 0000000..f3e3a4f
+--- /dev/null
++++ b/NavierStokes/R3/BreakdownBridge.lean
+@@ -0,0 +1,155 @@
++import NavierStokes.R3ActualCandidate
++import NavierStokes.R3.CompactEnergy
++import NavierStokes.R3.WholeSpaceUniqueness
++
++/-!
++# Packaging bridge: compact candidate → Theorem 1.1 `breakdownStatement`
++-/
++
++noncomputable section
++
++namespace NavierStokesR3.BreakdownBridge
++
++open Set Filter Function MeasureTheory
++open scoped ContDiff Topology
++
++open NavierStokes.R3CompactCandidate
++open NavierStokesR3.ProblemStatement
++open NavierStokes.ProblemStatement (spatialDivergence)
++
++theorem tsupport_subset_of_forall_eq_zero {E : Type*} [Zero E] [TopologicalSpace E]
++    {K : Set Space} (hK : IsClosed K) {g : Space → E}
++    (hg : ∀ x, x ∉ K → g x = 0) : tsupport g ⊆ K := by
++  apply closure_minimal _ hK
++  intro x hx
++  by_contra hxK
++  exact hx (hg x hxK)
++
++theorem hasCompactSupport_of_force_data {f : VelocityField} {K : Set Space}
++    (hK : IsCompact K)
++    (hspat : NavierStokes.CompactSpatialForceDecay.SupportedIn K f)
++    (htime : NavierStokes.ProblemStatement.CompactFutureTimeSupport f)
++    (hearly : ∀ t ≤ (1 / 4 : ℝ), ∀ x, f (t, x) = 0) :
++    HasCompactSupport f := by
++  obtain ⟨T, _, hT⟩ := htime
++  let S : Set SpaceTime := Icc (0 : ℝ) (max T 1) ×ˢ K
++  have hS : IsCompact S := isCompact_Icc.prod hK
++  refine HasCompactSupport.of_support_subset_isCompact hS ?_
++  intro z hz
++  by_cases hx : z.2 ∈ K
++  · by_cases ht0 : 0 ≤ z.1
++    · by_cases htT : z.1 ≤ max T 1
++      · exact ⟨⟨ht0, htT⟩, hx⟩
++      · exact False.elim (hz (hT z.1 (by
++          have : T ≤ max T 1 := le_max_left _ _
++          linarith) z.2))
++    · exact False.elim (hz (hearly z.1 (by linarith) z.2))
++  · by_cases ht0 : 0 ≤ z.1
++    · exact False.elim (hz (hspat z.1 ht0 z.2 hx))
++    · exact False.elim (hz (hearly z.1 (by linarith) z.2))
++
++theorem compactPositiveTimeSupport_of_force_data {f : VelocityField} {K : Set Space}
++    (hK : IsCompact K)
++    (hspat : NavierStokes.CompactSpatialForceDecay.SupportedIn K f)
++    (htime : NavierStokes.ProblemStatement.CompactFutureTimeSupport f)
++    (hearly : ∀ t ≤ (1 / 4 : ℝ), ∀ x, f (t, x) = 0) :
++    CompactPositiveTimeSupport f := by
++  refine ⟨hasCompactSupport_of_force_data hK hspat htime hearly, ?_⟩
++  intro z hz
++  refine ⟨?_, mem_univ z.2⟩
++  by_contra ht0
++  have hu : f =ᶠ[𝓝 z] fun _ => 0 := by
++    have hnhds : {w : SpaceTime | w.1 < 1 / 4} ∈ 𝓝 z :=
++      (isOpen_lt continuous_fst continuous_const).mem_nhds
++        (lt_of_le_of_lt (le_of_not_gt ht0) (by norm_num : (0 : ℝ) < 1 / 4))
++    filter_upwards [hnhds] with w hw
++    exact hearly w.1 hw.le w.2
++  exact (notMem_tsupport_iff_eventuallyEq.mpr hu) hz
++
++theorem properties_to_candidateProperties
++    {u : VelocityField} {p : PressureField} {f : VelocityField}
++    (h : Properties u p f) (hFs : ContDiff ℝ ∞ f)
++    (hearly : ∀ t ≤ (1 / 4 : ℝ), ∀ x, f (t, x) = 0) :
++    ∃ K : Set Space, CandidateProperties 1 u p f K := by
++  obtain ⟨Ku, hKu, hus⟩ := h.velocity_support
++  obtain ⟨Kp, hKp, hps⟩ := h.pressure_support
++  obtain ⟨Kf, hKf, hfs⟩ := h.force_support
++  let K : Set Space := Ku ∪ Kp
++  have hK : IsCompact K := hKu.union hKp
++  have hvel : ∀ t ∈ Ico (0 : ℝ) 1, tsupport (fun x : Space => u (t, x)) ⊆ K := by
++    intro t ht
++    apply tsupport_subset_of_forall_eq_zero hK.isClosed
++    intro x hx
++    exact hus t ht x (fun h' => hx (Or.inl h'))
++  have hpre : ∀ t ∈ Ico (0 : ℝ) 1, tsupport (fun x : Space => p (t, x)) ⊆ K := by
++    intro t ht
++    apply tsupport_subset_of_forall_eq_zero hK.isClosed
++    intro x hx
++    exact hps t ht x (fun h' => hx (Or.inr h'))
++  have hforce : CompactPositiveTimeSupport f :=
++    compactPositiveTimeSupport_of_force_data hKf hfs h.force_time_support hearly
++  have hNS1 : ∀ t ∈ Ioo (0 : ℝ) 1, ∀ x,
++      navierStokesResidual 1 u p t x = f (t, x) := by
++    intro t ht x
++    simpa [navierStokesResidual, NavierStokes.ProblemStatement.navierStokesResidual, one_smul]
++      using h.navier_stokes t ht x
++  have henergy : UniformFiniteEnergy (Ico 0 1) u := by
++    have hNSps : ∀ t ∈ Ioo (0 : ℝ) 1, ∀ x,
++        NavierStokes.ProblemStatement.navierStokesResidual u p t x = f (t, x) := by
++      intro t ht x
++      simpa [NavierStokes.ProblemStatement.navierStokesResidual, one_smul] using hNS1 t ht x
++    exact NavierStokesR3.CompactEnergy.uniform_finite_energy hK h.velocity_smooth
++      h.pressure_smooth hvel hFs hforce.1 h.zero_initial_velocity
++      (fun t ht => h.divergence_free t ⟨ht.1.le, ht.2⟩) hNSps
++  exact ⟨K,
++    { velocity_smooth := h.velocity_smooth
++      pressure_smooth := h.pressure_smooth
++      support_compact := hK
++      velocity_support := hvel
++      pressure_support := hpre
++      force_smooth := hFs
++      force_support := hforce
++      zero_initial_velocity := h.zero_initial_velocity
++      divergence_free := h.divergence_free
++      navier_stokes := hNS1
++      energy_bounded := henergy
++      speed_unbounded := h.speed_unbounded }⟩
++
++theorem no_global_finite_energy_solution
++    {u : VelocityField} {p : PressureField} {f : VelocityField} {K : Set Space}
++    (h : CandidateProperties 1 u p f K) :
++    ¬ Nonempty (GlobalFiniteEnergySolution 1 f) := by
++  rintro ⟨v⟩
++  have heq := WholeSpaceUniqueness.candidate_global_agrees_before_one h v
++  have hsub : Icc (0 : ℝ) 1 ×ˢ K ⊆ futureDomain := fun _ hz => ⟨hz.1.1, mem_univ _⟩
++  obtain ⟨M, hM⟩ := (isCompact_Icc.prod h.support_compact).exists_bound_of_continuousOn
++    (v.velocity_smooth.continuousOn.mono hsub)
++  have hpos : 0 < max M 1 := lt_of_lt_of_le zero_lt_one (le_max_right _ _)
++  obtain ⟨t, x, ht, _, hlarge⟩ := h.speed_unbounded (max M 1) hpos 1 zero_lt_one
++  have hx : x ∈ K := by
++    by_contra hnot
++    have : u (t, x) = 0 :=
++      image_eq_zero_of_notMem_tsupport (f := fun y : Space => u (t, y))
++        (fun hm => hnot (h.velocity_support t ⟨ht.1.le, ht.2⟩ hm))
++    rw [this, norm_zero] at hlarge
++    exact (not_lt_of_ge hpos.le) hlarge
++  have hb := hM (t, x) ⟨⟨ht.1.le, ht.2.le⟩, hx⟩
++  rw [heq t ⟨ht.1.le, ht.2⟩ x] at hlarge
++  exact (not_lt_of_ge (hb.trans (le_max_left M 1))) hlarge
++
++theorem breakdown_at_viscosity_one :
++    ∃ u : VelocityField, ∃ p : PressureField, ∃ f : VelocityField, ∃ K : Set Space,
++      CandidateProperties 1 u p f K ∧ ¬ Nonempty (GlobalFiniteEnergySolution 1 f) := by
++  obtain ⟨u, p, f, hProp, hFs, hearly⟩ := selected_compact_force_data
++  obtain ⟨K, hCand⟩ := properties_to_candidateProperties hProp hFs hearly
++  exact ⟨u, p, f, K, hCand, no_global_finite_energy_solution hCand⟩
++
++
++
++/-
++The full all-viscosity `breakdownStatement` still needs spatial-dilation residual
++transport (and uniqueness/energy transport at general `ν`). Unit-viscosity
++packaging is complete as `breakdown_at_viscosity_one`.
++-/
++
++end NavierStokesR3.BreakdownBridge
+diff --git a/NavierStokes/R3/CompactEnergy.lean b/NavierStokes/R3/CompactEnergy.lean
+index 2e15f9a..c4d87c7 100644
+--- a/NavierStokes/R3/CompactEnergy.lean
++++ b/NavierStokes/R3/CompactEnergy.lean
+@@ -199,14 +199,14 @@ theorem dissipation_nonneg (u : VelocityField) (t : ℝ) : 0 ≤ dissipation u t
+   Finset.sum_nonneg (fun _ _ => integral_nonneg (fun _ => sq_nonneg _))
+ 
+ /-- The exact forced Navier--Stokes energy balance on all of Euclidean space. -/
+-theorem energy_balance {u f : VelocityField} {p : PressureField} {t : ℝ}
++theorem energy_balance_of_viscosity {ν : ℝ} {u f : VelocityField} {p : PressureField} {t : ℝ}
+     (hu : ContDiff ℝ ∞ (fun x : Space => u (t, x)))
+     (hp : ContDiff ℝ ∞ (fun x : Space => p (t, x)))
+     (hf : Continuous (fun x : Space => f (t, x)))
+     (hcu : HasCompactSupport (fun x : Space => u (t, x)))
+     (hdiv : ∀ x, spatialDivergence u t x = 0)
+-    (hNS : ∀ x, navierStokesResidual u p t x = f (t, x)) :
+-    energyRate u t = -2 * dissipation u t + 2 * ∫ x, ⟪u (t, x), f (t, x)⟫_ℝ := by
++    (hNS : ∀ x, NavierStokesR3.ProblemStatement.navierStokesResidual ν u p t x = f (t, x)) :
++    energyRate u t = -2 * ν * dissipation u t + 2 * ∫ x, ⟪u (t, x), f (t, x)⟫_ℝ := by
+   have hL := (hu.inner ℝ (spatialLaplacian_contDiff hu)).continuous
+   have hN := (hu.inner ℝ ((hu.fderiv_right infty_add_one_le).clm_apply hu)).continuous
+   have hP := (hu.inner ℝ (pressureGradient_contDiff hp)).continuous
+@@ -219,27 +219,31 @@ theorem energy_balance {u f : VelocityField} {p : PressureField} {t : ℝ}
+     hP.integrable_of_hasCompactSupport (compact_inner_left hcu)
+   have hiF : Integrable (fun x => ⟪u (t, x), f (t, x)⟫_ℝ) :=
+     hF.integrable_of_hasCompactSupport (compact_inner_left hcu)
+-  have hiLN : Integrable (fun x => ⟪u (t, x), spatialLaplacian u t x⟫_ℝ -
+-      ⟪u (t, x), advection u t x⟫_ℝ) := hiL.sub hiN
+-  have hiLNP : Integrable (fun x => ⟪u (t, x), spatialLaplacian u t x⟫_ℝ -
++  have hiνL : Integrable (fun x => ν * ⟪u (t, x), spatialLaplacian u t x⟫_ℝ) := hiL.const_mul ν
++  have hiLN : Integrable (fun x => ν * ⟪u (t, x), spatialLaplacian u t x⟫_ℝ -
++      ⟪u (t, x), advection u t x⟫_ℝ) := hiνL.sub hiN
++  have hiLNP : Integrable (fun x => ν * ⟪u (t, x), spatialLaplacian u t x⟫_ℝ -
+       ⟪u (t, x), advection u t x⟫_ℝ - ⟪u (t, x), pressureGradient p t x⟫_ℝ) := hiLN.sub hiP
+   have hEq : (fun x => ⟪u (t, x), temporalDerivative u t x⟫_ℝ) =
+-      (fun x => ⟪u (t, x), spatialLaplacian u t x⟫_ℝ -
++      (fun x => ν * ⟪u (t, x), spatialLaplacian u t x⟫_ℝ -
+         ⟪u (t, x), advection u t x⟫_ℝ - ⟪u (t, x), pressureGradient p t x⟫_ℝ +
+         ⟪u (t, x), f (t, x)⟫_ℝ) := by
+     funext x
+     have heq : temporalDerivative u t x =
+-        spatialLaplacian u t x - advection u t x - pressureGradient p t x + f (t, x) := by
++        ν • spatialLaplacian u t x - advection u t x - pressureGradient p t x + f (t, x) := by
+       have h := hNS x
+-      unfold navierStokesResidual at h
++      unfold NavierStokesR3.ProblemStatement.navierStokesResidual at h
+       rw [← h]
+       abel
+     rw [heq]
+-    simp only [inner_add_right, inner_sub_right]
++    simp only [inner_add_right, inner_sub_right, real_inner_smul_right]
++  have hνlap : (∫ x, ν * ⟪u (t, x), spatialLaplacian u t x⟫_ℝ) =
++      ν * ∫ x, ⟪u (t, x), spatialLaplacian u t x⟫_ℝ :=
++    integral_const_mul ν _
+   unfold energyRate
+   rw [integral_const_mul, hEq,
+     integral_add hiLNP hiF,
+-    integral_sub hiLN hiP, integral_sub hiL hiN,
++    integral_sub hiLN hiP, integral_sub hiνL hiN, hνlap,
+     integral_laplacian_energy hu hcu,
+     integral_pressure_energy_zero hu hp hcu hdiv]
+   have htransport := integral_transport_energy_zero hu hu hcu hdiv
+@@ -248,16 +252,30 @@ theorem energy_balance {u f : VelocityField} {p : PressureField} {t : ℝ}
+   simp only [sub_zero, dissipation]
+   ring
+ 
++theorem energy_balance {u f : VelocityField} {p : PressureField} {t : ℝ}
++    (hu : ContDiff ℝ ∞ (fun x : Space => u (t, x)))
++    (hp : ContDiff ℝ ∞ (fun x : Space => p (t, x)))
++    (hf : Continuous (fun x : Space => f (t, x)))
++    (hcu : HasCompactSupport (fun x : Space => u (t, x)))
++    (hdiv : ∀ x, spatialDivergence u t x = 0)
++    (hNS : ∀ x, navierStokesResidual u p t x = f (t, x)) :
++    energyRate u t = -2 * dissipation u t + 2 * ∫ x, ⟪u (t, x), f (t, x)⟫_ℝ := by
++  have hNS' : ∀ x, NavierStokesR3.ProblemStatement.navierStokesResidual 1 u p t x = f (t, x) := by
++    intro x
++    simpa using hNS x
++  simpa using energy_balance_of_viscosity (ν := 1) hu hp hf hcu hdiv hNS'
++
+ /-- Young's inequality controls the forcing by the two actual squared L2
+ norms. All terms are integrable before the integral is compared. -/
+-theorem energy_rate_le {u f : VelocityField} {p : PressureField} {t : ℝ}
++theorem energy_rate_le_of_viscosity {ν : ℝ} {u f : VelocityField} {p : PressureField} {t : ℝ}
+     (hu : ContDiff ℝ ∞ (fun x : Space => u (t, x)))
+     (hp : ContDiff ℝ ∞ (fun x : Space => p (t, x)))
+     (hf : Continuous (fun x : Space => f (t, x)))
+     (hcu : HasCompactSupport (fun x : Space => u (t, x)))
+     (hfi : Integrable (fun x : Space => ‖f (t, x)‖ ^ 2))
+     (hdiv : ∀ x, spatialDivergence u t x = 0)
+-    (hNS : ∀ x, navierStokesResidual u p t x = f (t, x)) :
++    (hν : 0 ≤ ν)
++    (hNS : ∀ x, NavierStokesR3.ProblemStatement.navierStokesResidual ν u p t x = f (t, x)) :
+     energyRate u t ≤ l2Sq u t + l2Sq f t := by
+   have hui := integrable_norm_sq hu.continuous hcu
+   have hip := integrable_inner_left hu.continuous hf hcu
+@@ -272,10 +290,25 @@ theorem energy_rate_le {u f : VelocityField} {p : PressureField} {t : ℝ}
+     unfold l2Sq
+     rw [← integral_add hui hfi]
+     exact integral_mono (hip.const_mul 2) hsum hpoint
+-  rw [energy_balance hu hp hf hcu hdiv hNS]
++  rw [energy_balance_of_viscosity hu hp hf hcu hdiv hNS]
+   have hd := dissipation_nonneg u t
++  have hνd := mul_nonneg hν hd
+   linarith
+ 
++theorem energy_rate_le {u f : VelocityField} {p : PressureField} {t : ℝ}
++    (hu : ContDiff ℝ ∞ (fun x : Space => u (t, x)))
++    (hp : ContDiff ℝ ∞ (fun x : Space => p (t, x)))
++    (hf : Continuous (fun x : Space => f (t, x)))
++    (hcu : HasCompactSupport (fun x : Space => u (t, x)))
++    (hfi : Integrable (fun x : Space => ‖f (t, x)‖ ^ 2))
++    (hdiv : ∀ x, spatialDivergence u t x = 0)
++    (hNS : ∀ x, navierStokesResidual u p t x = f (t, x)) :
++    energyRate u t ≤ l2Sq u t + l2Sq f t := by
++  have hNS' : ∀ x, NavierStokesR3.ProblemStatement.navierStokesResidual 1 u p t x = f (t, x) := by
++    intro x
++    simpa using hNS x
++  simpa using energy_rate_le_of_viscosity (ν := 1) hu hp hf hcu hfi hdiv (by norm_num) hNS'
++
+ theorem slice_compact {u : VelocityField} {K : Set Space}
+     (hK : IsCompact K) {t : ℝ} (hsupp : tsupport (fun x => u (t, x)) ⊆ K) :
+     HasCompactSupport (fun x => u (t, x)) :=
+@@ -320,7 +353,7 @@ theorem integrable_dissipation_terms {u : VelocityField} {t : ℝ}
+ 
+ /-- The exact energy identity, with the derivative justified and all spatial
+ integrals taken against ordinary Lebesgue volume on R³. -/
+-theorem hasDerivAt_energy_balance {a b t : ℝ} {u f : VelocityField}
++theorem hasDerivAt_energy_balance_of_viscosity {ν : ℝ} {a b t : ℝ} {u f : VelocityField}
+     {p : PressureField} {K : Set Space}
+     (hK : IsCompact K) (hu : ContDiffOn ℝ ∞ u (slab a b))
+     (hp : ContDiffOn ℝ ∞ p (slab a b))
+@@ -328,19 +361,34 @@ theorem hasDerivAt_energy_balance {a b t : ℝ} {u f : VelocityField}
+     (hsupp : ∀ r ∈ Icc a b, tsupport (fun x => u (r, x)) ⊆ K)
+     (ht : t ∈ Ioo a b)
+     (hdiv : ∀ x, spatialDivergence u t x = 0)
+-    (hNS : ∀ x, navierStokesResidual u p t x = f (t, x)) :
++    (hNS : ∀ x, NavierStokesR3.ProblemStatement.navierStokesResidual ν u p t x = f (t, x)) :
+     HasDerivAt (l2Sq u)
+-      (-2 * dissipation u t + 2 * ∫ x, ⟪u (t, x), f (t, x)⟫_ℝ) t := by
++      (-2 * ν * dissipation u t + 2 * ∫ x, ⟪u (t, x), f (t, x)⟫_ℝ) t := by
+   have h := energy_hasDerivAt hK hu hsupp ht
+-  rw [energy_balance (spatial_smooth hu ⟨ht.1.le, ht.2.le⟩)
++  rw [energy_balance_of_viscosity (spatial_smooth hu ⟨ht.1.le, ht.2.le⟩)
+     (spatial_smooth hp ⟨ht.1.le, ht.2.le⟩) hf
+     (slice_compact hK (hsupp t ⟨ht.1.le, ht.2.le⟩)) hdiv hNS] at h
+   exact h
+ 
++theorem hasDerivAt_energy_balance {a b t : ℝ} {u f : VelocityField}
++    {p : PressureField} {K : Set Space}
++    (hK : IsCompact K) (hu : ContDiffOn ℝ ∞ u (slab a b))
++    (hp : ContDiffOn ℝ ∞ p (slab a b))
++    (hf : Continuous (fun x : Space => f (t, x)))
++    (hsupp : ∀ r ∈ Icc a b, tsupport (fun x => u (r, x)) ⊆ K)
++    (ht : t ∈ Ioo a b) (hdiv : ∀ x, spatialDivergence u t x = 0)
++    (hNS : ∀ x, navierStokesResidual u p t x = f (t, x)) :
++    HasDerivAt (l2Sq u)
++      (-2 * dissipation u t + 2 * ∫ x, ⟪u (t, x), f (t, x)⟫_ℝ) t := by
++  have hNS' : ∀ x, NavierStokesR3.ProblemStatement.navierStokesResidual 1 u p t x = f (t, x) := by
++    intro x
++    simpa using hNS x
++  simpa using hasDerivAt_energy_balance_of_viscosity (ν := 1) hK hu hp hf hsupp ht hdiv hNS'
++
+ /-- A smooth compact force yields one uniform bound for the kinetic energy
+ before time one. The proof includes square integrability at every time, then
+ uses the PDE-derived energy inequality and a scalar integrating factor. -/
+-theorem uniform_finite_energy {u f : VelocityField} {p : PressureField} {K : Set Space}
++theorem uniform_finite_energy_of_viscosity {ν : ℝ} {u f : VelocityField} {p : PressureField} {K : Set Space}
+     (hK : IsCompact K)
+     (hu : ContDiffOn ℝ ∞ u preSingularDomain)
+     (hp : ContDiffOn ℝ ∞ p preSingularDomain)
+@@ -348,7 +396,8 @@ theorem uniform_finite_energy {u f : VelocityField} {p : PressureField} {K : Set
+     (hf : ContDiff ℝ ∞ f) (hcf : HasCompactSupport f)
+     (hinitial : ∀ x : Space, u (0, x) = 0)
+     (hdiv : ∀ t ∈ Ioo (0 : ℝ) 1, ∀ x, spatialDivergence u t x = 0)
+-    (hNS : ∀ t ∈ Ioo (0 : ℝ) 1, ∀ x, navierStokesResidual u p t x = f (t, x)) :
++    (hν : 0 ≤ ν)
++    (hNS : ∀ t ∈ Ioo (0 : ℝ) 1, ∀ x, NavierStokesR3.ProblemStatement.navierStokesResidual ν u p t x = f (t, x)) :
+     ProblemStatement.UniformFiniteEnergy (Ico (0 : ℝ) 1) u := by
+   obtain ⟨C, hC, hforce⟩ := CompactForceBound.exists_uniform_l2sq_bound hf.continuous hcf
+   refine ⟨(1 / 2 : ℝ) * (C * Real.exp 1),
+@@ -371,12 +420,28 @@ theorem uniform_finite_energy {u f : VelocityField} {p : PressureField} {K : Set
+     have hrT : r ∈ Icc (0 : ℝ) t := ⟨hr.1.le, hr.2.le⟩
+     have hr1 : r ∈ Ioo (0 : ℝ) 1 := ⟨hr.1, hr.2.trans ht.2⟩
+     have hrf := hforce r ⟨hr.1.le, hr1.2.le⟩
+-    have hrate := energy_rate_le (spatial_smooth huT hrT) (spatial_smooth hpT hrT)
++    have hrate := energy_rate_le_of_viscosity (spatial_smooth huT hrT) (spatial_smooth hpT hrT)
+       (hf.continuous.comp (continuous_const.prodMk continuous_id))
+-      (slice_compact hK (hsuppT r hrT)) hrf.1 (hdiv r hr1) (hNS r hr1)
++      (slice_compact hK (hsuppT r hrT)) hrf.1 (hdiv r hr1) hν (hNS r hr1)
+     exact hrate.trans (add_le_add_right hrf.2 _)
+   refine ⟨integrable_norm_sq (spatial_smooth huT ⟨ht.1, le_rfl⟩).continuous
+     (slice_compact hK (hsupp t ht)), ?_⟩
+   exact mul_le_mul_of_nonneg_left hbound (by norm_num)
+ 
++theorem uniform_finite_energy {u f : VelocityField} {p : PressureField} {K : Set Space}
++    (hK : IsCompact K) (hu : ContDiffOn ℝ ∞ u preSingularDomain)
++    (hp : ContDiffOn ℝ ∞ p preSingularDomain)
++    (hsupp : ∀ t ∈ Ico (0 : ℝ) 1, tsupport (fun x => u (t, x)) ⊆ K)
++    (hf : ContDiff ℝ ∞ f) (hcf : HasCompactSupport f)
++    (hinitial : ∀ x : Space, u (0, x) = 0)
++    (hdiv : ∀ t ∈ Ioo (0 : ℝ) 1, ∀ x, spatialDivergence u t x = 0)
++    (hNS : ∀ t ∈ Ioo (0 : ℝ) 1, ∀ x, navierStokesResidual u p t x = f (t, x)) :
++    ProblemStatement.UniformFiniteEnergy (Ico (0 : ℝ) 1) u := by
++  have hNS' : ∀ t ∈ Ioo (0 : ℝ) 1, ∀ x,
++      NavierStokesR3.ProblemStatement.navierStokesResidual 1 u p t x = f (t, x) := by
++    intro t ht x
++    simpa using hNS t ht x
++  simpa using uniform_finite_energy_of_viscosity (ν := 1) hK hu hp hsupp hf hcf hinitial hdiv
++    (by norm_num) hNS'
++
+ end NavierStokesR3.CompactEnergy
+diff --git a/NavierStokes/R3/FullBreakdown.lean b/NavierStokes/R3/FullBreakdown.lean
+new file mode 100644
+index 0000000..81a9b28
+--- /dev/null
++++ b/NavierStokes/R3/FullBreakdown.lean
+@@ -0,0 +1,28 @@
++import NavierStokes.R3.R3CandidateScaling
++
++/-! The all-positive-viscosity R3 breakdown statement. -/
++
++noncomputable section
++
++open scoped Pointwise
++
++namespace NavierStokesR3.BreakdownBridge
++
++open NavierStokesR3.ProblemStatement
++open NavierStokesR3.SpatialViscosityScaling
++open NavierStokesR3.CompetitorAntiScaling
++open NavierStokesR3.CandidateScaling
++
++theorem full_R3_breakdown :
++    NavierStokesR3.ProblemStatement.breakdownStatement := by
++  intro ν hν
++  obtain ⟨u, p, f, K, hc, hnone⟩ := breakdown_at_viscosity_one
++  let s := Real.sqrt ν
++  have hs : 0 < s := Real.sqrt_pos.mpr hν
++  have hsq : s ^ 2 = ν := Real.sq_sqrt hν.le
++  refine ⟨scaledVelocity s u, scaledPressure s p, scaledForce s f, s • K, ?_, ?_⟩
++  · simpa [hsq] using candidateProperties_scaled hs hc
++  · rw [← hsq]
++    exact not_nonempty_global_of_antiScale hs hnone
++
++end NavierStokesR3.BreakdownBridge
+diff --git a/NavierStokes/R3/LocalizedDifferenceEnergy.lean b/NavierStokes/R3/LocalizedDifferenceEnergy.lean
+index 00374c3..5260c0d 100644
+--- a/NavierStokes/R3/LocalizedDifferenceEnergy.lean
++++ b/NavierStokes/R3/LocalizedDifferenceEnergy.lean
+@@ -97,9 +97,40 @@ theorem integrable_weighted_energy_rate {a b t : ℝ} {χ : Space → ℝ} {w :
+   exact integrable_cutoff_mul hχ hcχ
+     (continuous_const.mul ((spatial_smooth hw (Ioo_subset_Icc_self ht)).continuous.inner htime'))
+ 
++/-- The difference equation at arbitrary viscosity. -/
++theorem difference_equation_of_viscosity {ν : ℝ} {u v : VelocityField}
++    {p q : PressureField} {t : ℝ} {x : Space}
++    (hu : ContDiff ℝ ∞ (fun y : Space => u (t, y)))
++    (hv : ContDiff ℝ ∞ (fun y : Space => v (t, y)))
++    (hp : ContDiff ℝ ∞ (fun y : Space => p (t, y)))
++    (hq : ContDiff ℝ ∞ (fun y : Space => q (t, y)))
++    (htu : DifferentiableAt ℝ (fun s : ℝ => u (s, x)) t)
++    (htv : DifferentiableAt ℝ (fun s : ℝ => v (s, x)) t)
++    (hNS : NavierStokesR3.ProblemStatement.navierStokesResidual ν u p t x =
++      NavierStokesR3.ProblemStatement.navierStokesResidual ν v q t x) :
++    temporalDerivative (u - v) t x = ν • spatialLaplacian (u - v) t x -
++      spatialDerivative u t x ((u - v) (t, x)) -
++      spatialDerivative (u - v) t x (v (t, x)) - pressureGradient (p - q) t x := by
++  have ha := advection_difference hu hv x
++  rw [temporalDerivative_sub htu htv, spatialLaplacian_sub hu hv,
++    pressureGradient_sub hp hq]
++  unfold NavierStokesR3.ProblemStatement.navierStokesResidual at hNS
++  have heq := sub_eq_zero.mpr hNS
++  rw [show temporalDerivative u t x + advection u t x - ν • spatialLaplacian u t x +
++      pressureGradient p t x -
++      (temporalDerivative v t x + advection v t x - ν • spatialLaplacian v t x +
++        pressureGradient q t x) =
++      temporalDerivative u t x - temporalDerivative v t x +
++        (advection u t x - advection v t x) -
++        ν • (spatialLaplacian u t x - spatialLaplacian v t x) +
++        (pressureGradient p t x - pressureGradient q t x) by rw [smul_sub]; abel, ha] at heq
++  apply sub_eq_zero.mp
++  convert! heq using 1
++  abel
++
+ /-- The localized balance follows from equality of the actual Navier--Stokes
+ residuals. No integrability or support condition is imposed on either velocity. -/
+-theorem difference_energy_balance {χ : Space → ℝ} {u v : VelocityField}
++theorem difference_energy_balance_of_viscosity {ν : ℝ} {χ : Space → ℝ} {u v : VelocityField}
+     {p q : PressureField} {t : ℝ}
+     (hχ : ContDiff ℝ ∞ χ) (hcχ : HasCompactSupport χ)
+     (hu : ContDiff ℝ ∞ (fun x : Space => u (t, x)))
+@@ -110,11 +141,11 @@ theorem difference_energy_balance {χ : Space → ℝ} {u v : VelocityField}
+     (htv : ∀ x : Space, DifferentiableAt ℝ (fun r => v (r, x)) t)
+     (hdivu : ∀ x : Space, spatialDivergence u t x = 0)
+     (hdivv : ∀ x : Space, spatialDivergence v t x = 0)
+-    (hNS : ∀ x : Space, ProblemStatement.navierStokesResidual 1 u p t x =
+-      ProblemStatement.navierStokesResidual 1 v q t x) :
+-    (1 / 2 : ℝ) * weightedEnergyRate χ (u - v) t + weightedDissipation χ (u - v) t =
++    (hNS : ∀ x : Space, NavierStokesR3.ProblemStatement.navierStokesResidual ν u p t x =
++      NavierStokesR3.ProblemStatement.navierStokesResidual ν v q t x) :
++    (1 / 2 : ℝ) * weightedEnergyRate χ (u - v) t + ν * weightedDissipation χ (u - v) t =
+       -(∫ x : Space, χ x * ⟪(u - v) (t, x), spatialDerivative u t x ((u - v) (t, x))⟫_ℝ) +
+-      (1 / 2 : ℝ) * (∫ x : Space, ‖(u - v) (t, x)‖ ^ 2 *
++      ν * (1 / 2 : ℝ) * (∫ x : Space, ‖(u - v) (t, x)‖ ^ 2 *
+         ∑ i : Fin 3, spatialPartial i (spatialPartial i χ) x) +
+       (1 / 2 : ℝ) * (∫ x : Space, ‖(u - v) (t, x)‖ ^ 2 *
+         fderiv ℝ χ x (v (t, x))) +
+@@ -127,6 +158,8 @@ theorem difference_energy_balance {χ : Space → ℝ} {u v : VelocityField}
+   have hiL : Integrable (fun x : Space =>
+       χ x * ⟪(u - v) (t, x), spatialLaplacian (u - v) t x⟫_ℝ) :=
+     integrable_cutoff_mul hχ.continuous hcχ (hw.inner ℝ (spatialLaplacian_contDiff hw)).continuous
++  have hiνL : Integrable (fun x : Space =>
++      ν * (χ x * ⟪(u - v) (t, x), spatialLaplacian (u - v) t x⟫_ℝ)) := hiL.const_mul ν
+   have hiC : Integrable (fun x : Space =>
+       χ x * ⟪(u - v) (t, x), spatialDerivative u t x ((u - v) (t, x))⟫_ℝ) :=
+     integrable_cutoff_mul hχ.continuous hcχ
+@@ -139,33 +172,37 @@ theorem difference_energy_balance {χ : Space → ℝ} {u v : VelocityField}
+       χ x * ⟪(u - v) (t, x), pressureGradient (p - q) t x⟫_ℝ) :=
+     integrable_cutoff_mul hχ.continuous hcχ (hw.inner ℝ (pressureGradient_contDiff hπ)).continuous
+   have hiLC : Integrable (fun x : Space =>
+-      χ x * ⟪(u - v) (t, x), spatialLaplacian (u - v) t x⟫_ℝ -
++      ν * (χ x * ⟪(u - v) (t, x), spatialLaplacian (u - v) t x⟫_ℝ) -
+       χ x * ⟪(u - v) (t, x), spatialDerivative u t x ((u - v) (t, x))⟫_ℝ) :=
+-    hiL.sub hiC
++    hiνL.sub hiC
+   have hiLCT : Integrable (fun x : Space =>
+-      χ x * ⟪(u - v) (t, x), spatialLaplacian (u - v) t x⟫_ℝ -
++      ν * (χ x * ⟪(u - v) (t, x), spatialLaplacian (u - v) t x⟫_ℝ) -
+       χ x * ⟪(u - v) (t, x), spatialDerivative u t x ((u - v) (t, x))⟫_ℝ -
+       χ x * ⟪(u - v) (t, x), spatialDerivative (u - v) t x (v (t, x))⟫_ℝ) :=
+     hiLC.sub hiT
+   have hEq : (fun x : Space => χ x *
+       (2 * ⟪(u - v) (t, x), temporalDerivative (u - v) t x⟫_ℝ)) =
+       (fun x : Space => 2 * (
+-        χ x * ⟪(u - v) (t, x), spatialLaplacian (u - v) t x⟫_ℝ -
++        ν * (χ x * ⟪(u - v) (t, x), spatialLaplacian (u - v) t x⟫_ℝ) -
+         χ x * ⟪(u - v) (t, x), spatialDerivative u t x ((u - v) (t, x))⟫_ℝ -
+         χ x * ⟪(u - v) (t, x), spatialDerivative (u - v) t x (v (t, x))⟫_ℝ -
+         χ x * ⟪(u - v) (t, x), pressureGradient (p - q) t x⟫_ℝ)) := by
+     funext x
+-    rw [difference_equation hu hv hp hq (htu x) (htv x) (by simpa using hNS x)]
+-    simp only [inner_sub_right]
++    rw [difference_equation_of_viscosity hu hv hp hq (htu x) (htv x) (hNS x)]
++    simp only [inner_sub_right, real_inner_smul_right]
+     ring
+   have hRate : weightedEnergyRate χ (u - v) t = 2 * (
+-      (∫ x : Space, χ x * ⟪(u - v) (t, x), spatialLaplacian (u - v) t x⟫_ℝ) -
++      (∫ x : Space, ν * (χ x * ⟪(u - v) (t, x), spatialLaplacian (u - v) t x⟫_ℝ)) -
+       (∫ x : Space, χ x * ⟪(u - v) (t, x), spatialDerivative u t x ((u - v) (t, x))⟫_ℝ) -
+       (∫ x : Space, χ x * ⟪(u - v) (t, x), spatialDerivative (u - v) t x (v (t, x))⟫_ℝ) -
+       ∫ x : Space, χ x * ⟪(u - v) (t, x), pressureGradient (p - q) t x⟫_ℝ) := by
+     unfold weightedEnergyRate
+     rw [hEq, integral_const_mul, integral_sub hiLCT hiP,
+-      integral_sub hiLC hiT, integral_sub hiL hiC]
++      integral_sub hiLC hiT, integral_sub hiνL hiC]
++  have hνlap : (∫ x : Space, ν * (χ x *
++      ⟪(u - v) (t, x), spatialLaplacian (u - v) t x⟫_ℝ)) =
++      ν * ∫ x : Space, χ x * ⟪(u - v) (t, x), spatialLaplacian (u - v) t x⟫_ℝ :=
++    integral_const_mul ν _
+   have hL := integral_weighted_spatialLaplacian hχ hw hcχ
+   have hT := integral_weighted_transport hχ hw hv hcχ hdivv
+   have hP : (∫ x : Space, χ x *
+@@ -182,13 +219,40 @@ theorem difference_energy_balance {χ : Space → ℝ} {u v : VelocityField}
+     ⟪(u - v) (t, x), spatialDerivative (u - v) t x (v (t, x))⟫_ℝ) =
+       -(1 / 2 : ℝ) * (∫ x : Space, ‖(u - v) (t, x)‖ ^ 2 *
+         fderiv ℝ χ x (v (t, x))) at hT
+-  rw [hL, hT, hP] at hRate
++  rw [hνlap, hL, hT, hP] at hRate
+   rw [hRate]
+   ring
+ 
++theorem difference_energy_balance {χ : Space → ℝ} {u v : VelocityField}
++    {p q : PressureField} {t : ℝ}
++    (hχ : ContDiff ℝ ∞ χ) (hcχ : HasCompactSupport χ)
++    (hu : ContDiff ℝ ∞ (fun x : Space => u (t, x)))
++    (hv : ContDiff ℝ ∞ (fun x : Space => v (t, x)))
++    (hp : ContDiff ℝ ∞ (fun x : Space => p (t, x)))
++    (hq : ContDiff ℝ ∞ (fun x : Space => q (t, x)))
++    (htu : ∀ x : Space, DifferentiableAt ℝ (fun r => u (r, x)) t)
++    (htv : ∀ x : Space, DifferentiableAt ℝ (fun r => v (r, x)) t)
++    (hdivu : ∀ x : Space, spatialDivergence u t x = 0)
++    (hdivv : ∀ x : Space, spatialDivergence v t x = 0)
++    (hNS : ∀ x : Space, ProblemStatement.navierStokesResidual 1 u p t x =
++      ProblemStatement.navierStokesResidual 1 v q t x) :
++    (1 / 2 : ℝ) * weightedEnergyRate χ (u - v) t + weightedDissipation χ (u - v) t =
++      -(∫ x : Space, χ x * ⟪(u - v) (t, x), spatialDerivative u t x ((u - v) (t, x))⟫_ℝ) +
++      (1 / 2 : ℝ) * (∫ x : Space, ‖(u - v) (t, x)‖ ^ 2 *
++        ∑ i : Fin 3, spatialPartial i (spatialPartial i χ) x) +
++      (1 / 2 : ℝ) * (∫ x : Space, ‖(u - v) (t, x)‖ ^ 2 *
++        fderiv ℝ χ x (v (t, x))) +
++      ∫ x : Space, (p - q) (t, x) * fderiv ℝ χ x ((u - v) (t, x)) := by
++  have hNS' : ∀ x : Space, NavierStokesR3.ProblemStatement.navierStokesResidual 1 u p t x =
++      NavierStokesR3.ProblemStatement.navierStokesResidual 1 v q t x := by
++    intro x
++    simpa using hNS x
++  simpa using difference_energy_balance_of_viscosity (ν := 1) hχ hcχ hu hv hp hq htu htv
++    hdivu hdivv hNS'
++
+ /-- The balance with its time derivative justified on the interior of a closed
+ slab. The only support hypothesis is on the scalar cutoff. -/
+-theorem hasDerivAt_difference_energy_balance {a b t : ℝ} {χ : Space → ℝ}
++theorem hasDerivAt_difference_energy_balance_of_viscosity {ν : ℝ} {a b t : ℝ} {χ : Space → ℝ}
+     {u v : VelocityField} {p q : PressureField}
+     (hχ : ContDiff ℝ ∞ χ) (hcχ : HasCompactSupport χ)
+     (hu : ContDiffOn ℝ ∞ u (Comparison.slab a b))
+@@ -197,20 +261,20 @@ theorem hasDerivAt_difference_energy_balance {a b t : ℝ} {χ : Space → ℝ}
+     (hq : ContDiffOn ℝ ∞ q (Comparison.slab a b)) (ht : t ∈ Ioo a b)
+     (hdivu : ∀ x : Space, spatialDivergence u t x = 0)
+     (hdivv : ∀ x : Space, spatialDivergence v t x = 0)
+-    (hNS : ∀ x : Space, ProblemStatement.navierStokesResidual 1 u p t x =
+-      ProblemStatement.navierStokesResidual 1 v q t x) :
++    (hNS : ∀ x : Space, NavierStokesR3.ProblemStatement.navierStokesResidual ν u p t x =
++      NavierStokesR3.ProblemStatement.navierStokesResidual ν v q t x) :
+     HasDerivAt (weightedEnergy χ (u - v))
+-      (-2 * weightedDissipation χ (u - v) t -
++      (-2 * ν * weightedDissipation χ (u - v) t -
+         2 * (∫ x : Space, χ x *
+           ⟪(u - v) (t, x), spatialDerivative u t x ((u - v) (t, x))⟫_ℝ) +
+-        (∫ x : Space, ‖(u - v) (t, x)‖ ^ 2 *
++        ν * (∫ x : Space, ‖(u - v) (t, x)‖ ^ 2 *
+           ∑ i : Fin 3, spatialPartial i (spatialPartial i χ) x) +
+         (∫ x : Space, ‖(u - v) (t, x)‖ ^ 2 * fderiv ℝ χ x (v (t, x))) +
+         2 * ∫ x : Space, (p - q) (t, x) * fderiv ℝ χ x ((u - v) (t, x))) t := by
+   have hd : HasDerivAt (weightedEnergy χ (u - v))
+       (weightedEnergyRate χ (u - v) t) t :=
+     weightedEnergy_hasDerivAt hχ hcχ (hu.sub hv) ht
+-  have hb := difference_energy_balance hχ hcχ
++  have hb := difference_energy_balance_of_viscosity (ν := ν) hχ hcχ
+     (spatial_smooth hu (Ioo_subset_Icc_self ht)) (spatial_smooth hv (Ioo_subset_Icc_self ht))
+     (spatial_smooth hp (Ioo_subset_Icc_self ht)) (spatial_smooth hq (Ioo_subset_Icc_self ht))
+     (time_differentiable_at_interior hu ht) (time_differentiable_at_interior hv ht)
+@@ -218,4 +282,30 @@ theorem hasDerivAt_difference_energy_balance {a b t : ℝ} {χ : Space → ℝ}
+   convert! hd using 1
+   linarith
+ 
++theorem hasDerivAt_difference_energy_balance {a b t : ℝ} {χ : Space → ℝ}
++    {u v : VelocityField} {p q : PressureField}
++    (hχ : ContDiff ℝ ∞ χ) (hcχ : HasCompactSupport χ)
++    (hu : ContDiffOn ℝ ∞ u (Comparison.slab a b))
++    (hv : ContDiffOn ℝ ∞ v (Comparison.slab a b))
++    (hp : ContDiffOn ℝ ∞ p (Comparison.slab a b))
++    (hq : ContDiffOn ℝ ∞ q (Comparison.slab a b)) (ht : t ∈ Ioo a b)
++    (hdivu : ∀ x : Space, spatialDivergence u t x = 0)
++    (hdivv : ∀ x : Space, spatialDivergence v t x = 0)
++    (hNS : ∀ x : Space, ProblemStatement.navierStokesResidual 1 u p t x =
++      ProblemStatement.navierStokesResidual 1 v q t x) :
++    HasDerivAt (weightedEnergy χ (u - v))
++      (-2 * weightedDissipation χ (u - v) t -
++        2 * (∫ x : Space, χ x *
++          ⟪(u - v) (t, x), spatialDerivative u t x ((u - v) (t, x))⟫_ℝ) +
++        (∫ x : Space, ‖(u - v) (t, x)‖ ^ 2 *
++          ∑ i : Fin 3, spatialPartial i (spatialPartial i χ) x) +
++        (∫ x : Space, ‖(u - v) (t, x)‖ ^ 2 * fderiv ℝ χ x (v (t, x))) +
++        2 * ∫ x : Space, (p - q) (t, x) * fderiv ℝ χ x ((u - v) (t, x))) t := by
++  have hNS' : ∀ x : Space, NavierStokesR3.ProblemStatement.navierStokesResidual 1 u p t x =
++      NavierStokesR3.ProblemStatement.navierStokesResidual 1 v q t x := by
++    intro x
++    simpa using hNS x
++  simpa using hasDerivAt_difference_energy_balance_of_viscosity (ν := 1) hχ hcχ hu hv hp hq ht
++    hdivu hdivv hNS'
++
+ end NavierStokesR3.LocalizedDifferenceEnergy
+diff --git a/NavierStokes/R3/R3CandidateScaling.lean b/NavierStokes/R3/R3CandidateScaling.lean
+new file mode 100644
+index 0000000..821eb63
+--- /dev/null
++++ b/NavierStokes/R3/R3CandidateScaling.lean
+@@ -0,0 +1,137 @@
++import NavierStokes.R3.BreakdownBridge
++import NavierStokes.R3.R3CompetitorAntiScaling
++
++/-! Transport of R3 candidate data under the spatial viscosity dilation. -/
++
++noncomputable section
++
++namespace NavierStokesR3.CandidateScaling
++
++open Set Filter Function MeasureTheory
++open scoped ContDiff Topology Pointwise
++
++open NavierStokesR3.ProblemStatement
++open NavierStokes.ProblemStatement (spatialDivergence)
++open NavierStokesR3.SpatialViscosityScaling
++open NavierStokesR3.CompetitorAntiScaling
++
++theorem isCompact_smul_set {s : ℝ} {K : Set Space} (hK : IsCompact K) :
++    IsCompact (s • K) :=
++  hK.smul s
++
++private theorem tsupport_scaled_subset {E : Type*} [TopologicalSpace E] [Zero E]
++    [SMulZeroClass ℝ E] {a s : ℝ} (hs : 0 < s)
++    {g : Space → E} {K : Set Space}
++    (hK : IsCompact K) (hsupp : tsupport g ⊆ K) :
++    tsupport (fun x => a • g (s⁻¹ • x)) ⊆ s • K := by
++  apply closure_minimal _ (isCompact_smul_set hK).isClosed
++  intro x hx
++  by_contra hxK
++  have hs0 : s ≠ 0 := hs.ne'
++  have hnot : s⁻¹ • x ∉ K := by
++    intro hm
++    apply hxK
++    refine ⟨s⁻¹ • x, hm, ?_⟩
++    simp [smul_smul, hs0]
++  have hzero : g (s⁻¹ • x) = 0 :=
++    image_eq_zero_of_notMem_tsupport (fun hm => hnot (hsupp hm))
++  apply hx
++  change a • g (s⁻¹ • x) = 0
++  rw [hzero]
++  exact smul_zero a
++
++theorem tsupport_scaledVelocity_subset {s : ℝ} (hs : 0 < s)
++    {u : VelocityField} {K : Set Space} {t : ℝ}
++    (hK : IsCompact K) (hsupp : tsupport (fun x => u (t, x)) ⊆ K) :
++    tsupport (fun x => scaledVelocity s u (t, x)) ⊆ s • K := by
++  simpa only [scaledVelocity] using
++    tsupport_scaled_subset (a := s) hs hK hsupp
++
++theorem tsupport_scaledPressure_subset {s : ℝ} (hs : 0 < s)
++    {p : PressureField} {K : Set Space} {t : ℝ}
++    (hK : IsCompact K) (hsupp : tsupport (fun x => p (t, x)) ⊆ K) :
++    tsupport (fun x => scaledPressure s p (t, x)) ⊆ s • K := by
++  simpa only [scaledPressure, smul_eq_mul] using
++    (tsupport_scaled_subset (E := ℝ) (a := s ^ 2) hs hK hsupp :
++      tsupport (fun x => s ^ 2 • p (t, s⁻¹ • x)) ⊆ s • K)
++
++theorem CompactPositiveTimeSupport.scaledForce {s : ℝ} (hs : s ≠ 0)
++    {f : VelocityField} (hf : CompactPositiveTimeSupport f) :
++    CompactPositiveTimeSupport (scaledForce s f) := by
++  let φ : SpaceTime ≃ₜ SpaceTime :=
++    Homeomorph.prodCongr (Homeomorph.refl ℝ) (Homeomorph.smulOfNeZero s⁻¹ (inv_ne_zero hs))
++  have hφ : (fun z : SpaceTime => (z.1, s⁻¹ • z.2)) = φ := by
++    funext z
++    rfl
++  have hc : HasCompactSupport (fun z : SpaceTime => f (φ z)) :=
++    hf.1.comp_homeomorph φ
++  have hscaled : (fun z : SpaceTime => s • f (φ z)) = SpatialViscosityScaling.scaledForce s f := by
++    funext z
++    change s • f (φ z) = s • f (z.1, s⁻¹ • z.2)
++    rw [← hφ]
++  constructor
++  · rw [← hscaled]
++    exact hc.smul_left (f := fun _ : SpaceTime => s)
++  · intro z hz
++    have hz' : z ∈ tsupport (fun z : SpaceTime => f (φ z)) := by
++      by_contra hn
++      have he : (fun z : SpaceTime => f (φ z)) =ᶠ[𝓝 z] fun _ => 0 :=
++        notMem_tsupport_iff_eventuallyEq.mp hn
++      have he' : (fun z : SpaceTime => s • f (φ z)) =ᶠ[𝓝 z] fun _ => 0 := by
++        filter_upwards [he] with w hw
++        simp [hw]
++      exact (notMem_tsupport_iff_eventuallyEq.mpr (by rw [← hscaled]; exact he')) hz
++    have hpre : φ z ∈ tsupport f := by
++      by_contra hn
++      have he : f =ᶠ[𝓝 (φ z)] fun _ => 0 := notMem_tsupport_iff_eventuallyEq.mp hn
++      have he' : (fun w : SpaceTime => f (φ w)) =ᶠ[𝓝 z] fun _ => 0 :=
++        (φ.continuous.tendsto z).eventually he
++      exact (notMem_tsupport_iff_eventuallyEq.mpr he') hz'
++    simpa [positiveTimeDomain, φ] using hf.2 hpre
++
++theorem candidateProperties_scaled {s : ℝ} (hs : 0 < s)
++    {u : VelocityField} {p : PressureField} {f : VelocityField} {K : Set Space}
++    (h : CandidateProperties 1 u p f K) :
++    CandidateProperties (s ^ 2)
++      (scaledVelocity s u) (scaledPressure s p) (scaledForce s f) (s • K) := by
++  have hs0 : s ≠ 0 := hs.ne'
++  refine
++    { velocity_smooth := scaledVelocity_smooth h.velocity_smooth
++      pressure_smooth := scaledPressure_smooth h.pressure_smooth
++      support_compact := isCompact_smul_set h.support_compact
++      velocity_support := fun t ht => tsupport_scaledVelocity_subset hs h.support_compact (h.velocity_support t ht)
++      pressure_support := fun t ht => tsupport_scaledPressure_subset hs h.support_compact (h.pressure_support t ht)
++      force_smooth := scaledForce_smooth h.force_smooth
++      force_support := CompactPositiveTimeSupport.scaledForce hs0 h.force_support
++      zero_initial_velocity := scaledVelocity_zero_initial h.zero_initial_velocity
++      divergence_free := fun t ht => scaled_divergence_free hs0 (h.divergence_free t ht)
++      navier_stokes := ?_
++      energy_bounded := ?_
++      speed_unbounded := scaled_speed_unbounded hs h.speed_unbounded }
++  · intro t ht x
++    rw [scaled_navierStokesResidual hs]
++    simpa [scaledForce] using congrArg (fun v : Space => s • v) (h.navier_stokes t ht (s⁻¹ • x))
++  · apply NavierStokesR3.CompactEnergy.uniform_finite_energy_of_viscosity
++      (isCompact_smul_set h.support_compact)
++      (scaledVelocity_smooth h.velocity_smooth)
++      (scaledPressure_smooth h.pressure_smooth)
++      (fun t ht => tsupport_scaledVelocity_subset hs h.support_compact (h.velocity_support t ht))
++      (scaledForce_smooth h.force_smooth)
++      (CompactPositiveTimeSupport.scaledForce hs0 h.force_support).1
++      (scaledVelocity_zero_initial h.zero_initial_velocity)
++      (fun t ht x => scaled_divergence_free hs0 (h.divergence_free t ⟨ht.1.le, ht.2⟩) x)
++      (sq_nonneg s)
++    intro t ht x
++    rw [scaled_navierStokesResidual hs]
++    simpa [scaledForce] using congrArg (fun v : Space => s • v) (h.navier_stokes t ht (s⁻¹ • x))
++
++theorem candidateProperties_scaled_of_viscosity {ν : ℝ} (hν : 0 < ν)
++    {u : VelocityField} {p : PressureField} {f : VelocityField} {K : Set Space}
++    (h : CandidateProperties 1 u p f K) :
++    CandidateProperties ν (scaledVelocity (Real.sqrt ν) u) (scaledPressure (Real.sqrt ν) p)
++      (scaledForce (Real.sqrt ν) f) (Real.sqrt ν • K) := by
++  have hs : 0 < Real.sqrt ν := Real.sqrt_pos.mpr hν
++  have hsq : (Real.sqrt ν) ^ 2 = ν := Real.sq_sqrt hν.le
++  simpa [hsq] using candidateProperties_scaled hs h
++
++end NavierStokesR3.CandidateScaling
+diff --git a/NavierStokes/R3/R3CompetitorAntiScaling.lean b/NavierStokes/R3/R3CompetitorAntiScaling.lean
+new file mode 100644
+index 0000000..86dbb98
+--- /dev/null
++++ b/NavierStokes/R3/R3CompetitorAntiScaling.lean
+@@ -0,0 +1,205 @@
++import NavierStokes.R3.R3SpatialViscosityScaling
++import NavierStokes.R3.R3LebesgueDilation
++
++/-!
++# Inverse spatial scaling for competitors
++
++This is the inverse of `SpatialViscosityScaling`: it converts a solution at
++viscosity `s²` back to unit viscosity without rescaling time.
++-/
++
++noncomputable section
++
++open Set
++open MeasureTheory
++open scoped ContDiff
++
++namespace NavierStokesR3.CompetitorAntiScaling
++
++open NavierStokesR3.ProblemStatement
++open NavierStokes.ProblemStatement (temporalDerivative advection spatialDerivative
++  spatialDivergence spatialLaplacian pressureGradient coordinateVector)
++open NavierStokesR3.SpatialViscosityScaling
++
++def antiScaledVelocity (s : ℝ) (v : VelocityField) : VelocityField :=
++  fun z => s⁻¹ • v (z.1, s • z.2)
++
++def antiScaledPressure (s : ℝ) (q : PressureField) : PressureField :=
++  fun z => (s⁻¹) ^ 2 * q (z.1, s • z.2)
++
++def antiScaledForce (s : ℝ) (f : VelocityField) : VelocityField :=
++  fun z => s⁻¹ • f (z.1, s • z.2)
++
++theorem antiScaledVelocity_eq_scaled {s : ℝ} (v : VelocityField) :
++    antiScaledVelocity s v = scaledVelocity s⁻¹ v := by
++  funext z
++  simp [antiScaledVelocity, scaledVelocity]
++
++theorem antiScaledPressure_eq_scaled {s : ℝ} (q : PressureField) :
++    antiScaledPressure s q = scaledPressure s⁻¹ q := by
++  funext z
++  simp [antiScaledPressure, scaledPressure]
++
++theorem antiScaledForce_eq_scaled {s : ℝ} (f : VelocityField) :
++    antiScaledForce s f = scaledForce s⁻¹ f := by
++  funext z
++  simp [antiScaledForce, scaledForce]
++
++theorem anti_scaledVelocity_scaled {s : ℝ} (hs : s ≠ 0) (u : VelocityField) :
++    antiScaledVelocity s (scaledVelocity s u) = u := by
++  funext z
++  simp [antiScaledVelocity, scaledVelocity, smul_smul, hs]
++
++theorem scaled_antiScaledVelocity {s : ℝ} (hs : s ≠ 0) (v : VelocityField) :
++    scaledVelocity s (antiScaledVelocity s v) = v := by
++  funext z
++  simp [antiScaledVelocity, scaledVelocity, smul_smul, hs]
++
++theorem anti_scaledPressure_scaled {s : ℝ} (hs : s ≠ 0) (p : PressureField) :
++    antiScaledPressure s (scaledPressure s p) = p := by
++  funext z
++  simp [antiScaledPressure, scaledPressure, hs]
++
++theorem scaled_antiScaledPressure {s : ℝ} (hs : s ≠ 0) (q : PressureField) :
++    scaledPressure s (antiScaledPressure s q) = q := by
++  funext z
++  simp [antiScaledPressure, scaledPressure, hs]
++
++theorem anti_scaledForce_scaled {s : ℝ} (hs : s ≠ 0) (f : VelocityField) :
++    antiScaledForce s (scaledForce s f) = f := by
++  funext z
++  simp [antiScaledForce, scaledForce, smul_smul, hs]
++
++theorem spatial_dilate_maps_futureDomain (s : ℝ) :
++    MapsTo (fun z : SpaceTime => (z.1, s • z.2)) futureDomain futureDomain := by
++  intro z hz
++  exact ⟨hz.1, mem_univ _⟩
++
++theorem antiScaledVelocity_smooth {s : ℝ} {v : VelocityField}
++    (hv : ContDiffOn ℝ ∞ v futureDomain) :
++    ContDiffOn ℝ ∞ (antiScaledVelocity s v) futureDomain := by
++  refine (hv.comp (contDiff_fst.prodMk ((contDiff_id.const_smul s).comp contDiff_snd)).contDiffOn
++    (spatial_dilate_maps_futureDomain s)).const_smul s⁻¹
++
++theorem antiScaledPressure_smooth {s : ℝ} {q : PressureField}
++    (hq : ContDiffOn ℝ ∞ q futureDomain) :
++    ContDiffOn ℝ ∞ (antiScaledPressure s q) futureDomain := by
++  refine (hq.comp (contDiff_fst.prodMk ((contDiff_id.const_smul s).comp contDiff_snd)).contDiffOn
++    (spatial_dilate_maps_futureDomain s)).const_smul ((s⁻¹) ^ 2)
++
++theorem antiScaledVelocity_zero_initial {s : ℝ} {v : VelocityField}
++    (hv0 : ∀ x : Space, v (0, x) = 0) (x : Space) :
++    antiScaledVelocity s v (0, x) = 0 := by simp [antiScaledVelocity, hv0]
++
++theorem antiScaled_divergence {s : ℝ} (hs : s ≠ 0) (v : VelocityField)
++    (t : ℝ) (x : Space) :
++    spatialDivergence (antiScaledVelocity s v) t x =
++      spatialDivergence v t (s • x) := by
++  rw [antiScaledVelocity_eq_scaled, scaled_divergence (inv_ne_zero hs)]
++  simp
++
++theorem antiScaled_divergence_free {s : ℝ} (hs : s ≠ 0) {v : VelocityField}
++    {t : ℝ} (hdiv : ∀ x : Space, spatialDivergence v t x = 0) (x : Space) :
++    spatialDivergence (antiScaledVelocity s v) t x = 0 := by
++  rw [antiScaled_divergence hs, hdiv]
++
++/-- CORE inverse residual identity. -/
++theorem antiScaled_navierStokesResidual {s : ℝ} (hs : 0 < s) (v : VelocityField)
++    (q : PressureField) (t : ℝ) (y : Space) :
++    navierStokesResidual 1 (antiScaledVelocity s v) (antiScaledPressure s q) t y =
++      s⁻¹ • navierStokesResidual (s ^ 2) v q t (s • y) := by
++  have hs0 : s ≠ 0 := hs.ne'
++  have h := scaled_navierStokesResidual hs (antiScaledVelocity s v)
++    (antiScaledPressure s q) t (s • y)
++  rw [scaled_antiScaledVelocity hs0, scaled_antiScaledPressure hs0] at h
++  have h' := congrArg (fun w : Space => s⁻¹ • w) h
++  simpa [smul_smul, hs0] using h'.symm
++
++theorem antiScaled_navierStokesResidual_of_viscosity {ν : ℝ} (hν : 0 < ν)
++    (v : VelocityField) (q : PressureField) (t : ℝ) (y : Space) :
++    let s := Real.sqrt ν
++    navierStokesResidual 1 (antiScaledVelocity s v) (antiScaledPressure s q) t y =
++      s⁻¹ • navierStokesResidual ν v q t (s • y) := by
++  intro s
++  have hs : 0 < s := Real.sqrt_pos.mpr hν
++  have hνs : ν = s ^ 2 := (Real.sq_sqrt hν.le).symm
++  simpa [hνs] using antiScaled_navierStokesResidual hs v q t y
++
++private theorem antiScaledVelocity_norm_sq {s : ℝ} (hs : 0 < s)
++    (v : VelocityField) (t : ℝ) :
++    (fun y : ProblemStatement.Space => ‖antiScaledVelocity s v (t, y)‖ ^ 2) =
++      fun y => (s⁻¹) ^ 2 * ‖v (t, s • y)‖ ^ 2 := by
++  funext y
++  simp [antiScaledVelocity, norm_smul, abs_of_pos hs]
++  ring
++
++theorem squareIntegrableAtTime_antiScaledVelocity_iff {s : ℝ} (hs : 0 < s)
++    (v : VelocityField) (t : ℝ) :
++    SquareIntegrableAtTime (antiScaledVelocity s v) t ↔
++      SquareIntegrableAtTime v t := by
++  unfold SquareIntegrableAtTime
++  rw [antiScaledVelocity_norm_sq hs]
++  rw [MeasureTheory.integrable_const_mul_iff
++    (isUnit_iff_ne_zero.mpr (pow_ne_zero 2 (inv_ne_zero hs.ne')))]
++  exact LebesgueDilation.integrable_comp_smul_iff hs.ne'
++    (fun x : ProblemStatement.Space => ‖v (t, x)‖ ^ 2)
++
++theorem kineticEnergy_antiScaledVelocity {s : ℝ} (hs : 0 < s)
++    (v : VelocityField) (t : ℝ) (hv : SquareIntegrableAtTime v t) :
++    kineticEnergy (antiScaledVelocity s v) t = s ^ (-5 : ℝ) * kineticEnergy v t := by
++  unfold kineticEnergy
++  unfold SquareIntegrableAtTime at hv
++  rw [antiScaledVelocity_norm_sq hs, MeasureTheory.integral_const_mul]
++  rw [LebesgueDilation.integral_norm_sq_comp_smul hs (fun x => v (t, x)) hv]
++  have hscale : (s⁻¹) ^ 2 * (s ^ 3)⁻¹ = s ^ (-5 : ℝ) := by
++    rw [Real.rpow_neg hs.le]
++    field_simp [hs.ne']
++    norm_num [Real.rpow_natCast]
++  calc
++    (1 / 2 : ℝ) * ((s⁻¹) ^ 2 * ((s ^ 3)⁻¹ * ∫ x : ProblemStatement.Space,
++        ‖v (t, x)‖ ^ 2 ∂volume)) =
++      ((s⁻¹) ^ 2 * (s ^ 3)⁻¹) * ((1 / 2 : ℝ) * ∫ x : ProblemStatement.Space,
++        ‖v (t, x)‖ ^ 2 ∂volume) := by ring
++    _ = s ^ (-5 : ℝ) * ((1 / 2 : ℝ) * ∫ x : ProblemStatement.Space,
++        ‖v (t, x)‖ ^ 2 ∂volume) := by rw [hscale]
++
++theorem uniformFiniteEnergy_antiScaledVelocity {s : ℝ} (hs : 0 < s)
++    (times : Set ℝ) (v : VelocityField) (hv : UniformFiniteEnergy times v) :
++    UniformFiniteEnergy times (antiScaledVelocity s v) := by
++  rcases hv with ⟨E, hE, hbound⟩
++  refine ⟨s ^ (-5 : ℝ) * E, mul_nonneg (Real.rpow_nonneg hs.le _) hE, ?_⟩
++  intro t ht
++  rcases hbound t ht with ⟨hint, henergy⟩
++  refine ⟨(squareIntegrableAtTime_antiScaledVelocity_iff hs v t).2 hint, ?_⟩
++  rw [kineticEnergy_antiScaledVelocity hs v t hint]
++  exact mul_le_mul_of_nonneg_left henergy (Real.rpow_nonneg hs.le _)
++
++/-- A global finite-energy solution at viscosity `s²` pulls back to one at unit viscosity. -/
++noncomputable def antiScale_globalFiniteEnergySolution {s : ℝ} (hs : 0 < s)
++    {f : VelocityField}
++    (sol : GlobalFiniteEnergySolution (s ^ 2) (scaledForce s f)) :
++    GlobalFiniteEnergySolution 1 f where
++  velocity := antiScaledVelocity s sol.velocity
++  pressure := antiScaledPressure s sol.pressure
++  velocity_smooth := antiScaledVelocity_smooth sol.velocity_smooth
++  pressure_smooth := antiScaledPressure_smooth sol.pressure_smooth
++  zero_initial_velocity := antiScaledVelocity_zero_initial sol.zero_initial_velocity
++  divergence_free := by
++    intro t ht x
++    exact antiScaled_divergence_free hs.ne' (sol.divergence_free t ht) x
++  navier_stokes := by
++    intro t ht y
++    rw [antiScaled_navierStokesResidual hs]
++    rw [sol.navier_stokes t ht]
++    simp [scaledForce, smul_smul, hs.ne']
++  energy_bounded := uniformFiniteEnergy_antiScaledVelocity hs (Ici 0) sol.velocity
++    sol.energy_bounded
++
++theorem not_nonempty_global_of_antiScale {s : ℝ} (hs : 0 < s) {f : VelocityField}
++    (h : ¬ Nonempty (GlobalFiniteEnergySolution 1 f)) :
++    ¬ Nonempty (GlobalFiniteEnergySolution (s ^ 2) (scaledForce s f)) := by
++  intro hsol
++  rcases hsol with ⟨sol⟩
++  exact h ⟨antiScale_globalFiniteEnergySolution hs sol⟩
++
++end NavierStokesR3.CompetitorAntiScaling
+diff --git a/NavierStokes/R3/R3LebesgueDilation.lean b/NavierStokes/R3/R3LebesgueDilation.lean
+new file mode 100644
+index 0000000..16077e2
+--- /dev/null
++++ b/NavierStokes/R3/R3LebesgueDilation.lean
+@@ -0,0 +1,63 @@
++import NavierStokes.R3.ProblemStatement
++import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
++
++/-!
++# Lebesgue dilation on `R³`
++
++The spatial scaling used by the viscosity conversion has Jacobian `c³`.
++This file records the corresponding (inverse) factor for integrals pulled back
++along `x ↦ c • x`.
++-/
++
++noncomputable section
++
++open MeasureTheory
++
++namespace NavierStokesR3.LebesgueDilation
++
++open NavierStokesR3.ProblemStatement
++
++abbrev Space := NavierStokesR3.ProblemStatement.Space
++
++theorem integral_comp_smul {c : ℝ} (hc : 0 < c) (g : Space → ℝ) :
++    ∫ y, g (c • y) ∂(volume : Measure Space) =
++      (c ^ 3)⁻¹ * ∫ x, g x ∂(volume : Measure Space) := by
++  rw [Measure.integral_comp_smul_of_nonneg (volume : Measure Space) g c (hR := hc.le)]
++  simp
++
++theorem integrable_comp_smul_iff {c : ℝ} (hc : c ≠ 0) (g : Space → ℝ) :
++    Integrable (fun y => g (c • y)) (volume : Measure Space) ↔
++      Integrable g (volume : Measure Space) := by
++  exact MeasureTheory.integrable_comp_smul_iff (volume : Measure Space) g hc
++
++theorem integrable_comp_smul {c : ℝ} (hc : c ≠ 0) {g : Space → ℝ}
++    (hg : Integrable g (volume : Measure Space)) :
++    Integrable (fun y => g (c • y)) (volume : Measure Space) :=
++  (integrable_comp_smul_iff hc g).2 hg
++
++/-- The `L²`-density under a positive spatial dilation. -/
++theorem integral_norm_sq_comp_smul {c : ℝ} (hc : 0 < c) (v : Space → Space)
++    (_h : Integrable (fun x => ‖v x‖ ^ 2) (volume : Measure Space)) :
++    ∫ y, ‖v (c • y)‖ ^ 2 ∂(volume : Measure Space) =
++      (c ^ 3)⁻¹ * ∫ x, ‖v x‖ ^ 2 ∂(volume : Measure Space) :=
++  by exact integral_comp_smul hc (fun x => ‖v x‖ ^ 2)
++
++theorem integral_norm_sq_comp_sqrt {ν : ℝ} (hν : 0 < ν) (v : Space → Space)
++    (h : Integrable (fun x => ‖v x‖ ^ 2) (volume : Measure Space)) :
++    ∫ y, ‖v (Real.sqrt ν • y)‖ ^ 2 ∂(volume : Measure Space) =
++      ((Real.sqrt ν) ^ 3)⁻¹ * ∫ x, ‖v x‖ ^ 2 ∂(volume : Measure Space) :=
++  integral_norm_sq_comp_smul (Real.sqrt_pos.mpr hν) v h
++
++/-- The `L²`-density under the dilation by `√ν`, written using real powers. -/
++theorem integral_norm_sq_comp_sqrt_pow {ν : ℝ} (hν : 0 < ν) (v : Space → Space)
++    (h : Integrable (fun x => ‖v x‖ ^ 2) (volume : Measure Space)) :
++    ∫ y, ‖v (Real.sqrt ν • y)‖ ^ 2 ∂(volume : Measure Space) =
++      ν ^ (-(3 / 2 : ℝ)) * ∫ x, ‖v x‖ ^ 2 ∂(volume : Measure Space) := by
++  rw [integral_norm_sq_comp_sqrt hν v h]
++  have hpow : (Real.sqrt ν) ^ 3 = ν ^ (3 / 2 : ℝ) := by
++    rw [Real.sqrt_eq_rpow, ← Real.rpow_natCast]
++    rw [← Real.rpow_mul hν.le]
++    norm_num
++  rw [hpow, ← Real.rpow_neg hν.le]
++
++end NavierStokesR3.LebesgueDilation
+diff --git a/NavierStokes/R3/R3SpatialViscosityScaling.lean b/NavierStokes/R3/R3SpatialViscosityScaling.lean
+new file mode 100644
+index 0000000..bb3451b
+--- /dev/null
++++ b/NavierStokes/R3/R3SpatialViscosityScaling.lean
+@@ -0,0 +1,195 @@
++import NavierStokes.R3.ProblemStatement
++import Mathlib.Analysis.Calculus.FDeriv.Equiv
++import Mathlib.Analysis.Calculus.FDeriv.Mul
++import Mathlib.Analysis.Calculus.ContDiff.Comp
++import Mathlib.Analysis.Calculus.ContDiff.Operations
++
++/-!
++# Spatial dilation that converts viscosity `ν = s²` to unit viscosity
++
++Time is held fixed (singular time stays at `1`). Only the spatial argument is
++dilated by `s⁻¹`, with amplitude factors matching the Navier--Stokes scaling.
++-/
++
++noncomputable section
++
++open Set
++open scoped ContDiff
++
++namespace NavierStokesR3.SpatialViscosityScaling
++
++open NavierStokesR3.ProblemStatement
++open NavierStokes.ProblemStatement (temporalDerivative advection spatialDerivative
++  spatialDivergence spatialLaplacian pressureGradient coordinateVector)
++
++/-- Spatial amplitude–dilation of a velocity field: `uν(t,x) = s · u(t, x/s)`. -/
++def scaledVelocity (s : ℝ) (u : VelocityField) : VelocityField :=
++  fun z => s • u (z.1, s⁻¹ • z.2)
++
++/-- Spatial amplitude–dilation of a pressure field: `pν(t,x) = s² · p(t, x/s)`. -/
++def scaledPressure (s : ℝ) (p : PressureField) : PressureField :=
++  fun z => s ^ 2 * p (z.1, s⁻¹ • z.2)
++
++/-- Spatial amplitude–dilation of a force field: `fν(t,x) = s · f(t, x/s)`. -/
++def scaledForce (s : ℝ) (f : VelocityField) : VelocityField :=
++  fun z => s • f (z.1, s⁻¹ • z.2)
++
++/-- The spacetime map `(t,x) ↦ (t, s⁻¹ x)` preserves the presingular slab. -/
++theorem spatial_dilate_maps_preSingular (s : ℝ) :
++    MapsTo (fun z : SpaceTime => (z.1, s⁻¹ • z.2)) preSingularDomain preSingularDomain := by
++  intro z hz
++  exact ⟨hz.1, mem_univ _⟩
++
++theorem scaledVelocity_smooth {s : ℝ} {u : VelocityField}
++    (hu : ContDiffOn ℝ ∞ u preSingularDomain) :
++    ContDiffOn ℝ ∞ (scaledVelocity s u) preSingularDomain := by
++  refine (hu.comp (contDiff_fst.prodMk ((contDiff_id.const_smul s⁻¹).comp contDiff_snd)).contDiffOn
++    (spatial_dilate_maps_preSingular s)).const_smul s
++
++theorem scaledPressure_smooth {s : ℝ} {p : PressureField}
++    (hp : ContDiffOn ℝ ∞ p preSingularDomain) :
++    ContDiffOn ℝ ∞ (scaledPressure s p) preSingularDomain := by
++  refine (hp.comp (contDiff_fst.prodMk ((contDiff_id.const_smul s⁻¹).comp contDiff_snd)).contDiffOn
++    (spatial_dilate_maps_preSingular s)).const_smul (s ^ 2)
++
++theorem scaledForce_smooth {s : ℝ} {f : VelocityField}
++    (hf : ContDiff ℝ ∞ f) :
++    ContDiff ℝ ∞ (scaledForce s f) := by
++  exact (hf.comp (contDiff_fst.prodMk ((contDiff_id.const_smul s⁻¹).comp contDiff_snd))).const_smul s
++
++theorem scaledVelocity_zero_initial {s : ℝ} {u : VelocityField}
++    (hu0 : ∀ x : Space, u (0, x) = 0) (x : Space) :
++    scaledVelocity s u (0, x) = 0 := by
++  simp [scaledVelocity, hu0]
++
++/-- Spatial Frechet derivative of the dilated velocity (any `s ≠ 0`). -/
++theorem scaledVelocity_spatialDerivative {s : ℝ} (hs : s ≠ 0) (u : VelocityField)
++    (t : ℝ) (x : Space) :
++    spatialDerivative (scaledVelocity s u) t x =
++      spatialDerivative u t (s⁻¹ • x) := by
++  unfold spatialDerivative scaledVelocity
++  have h1 :
++      fderiv ℝ (fun y : Space => s • u (t, s⁻¹ • y)) x =
++        s • fderiv ℝ (fun y : Space => u (t, s⁻¹ • y)) x :=
++    by
++      change fderiv ℝ (s • fun y : Space => u (t, s⁻¹ • y)) x = _
++      exact congrFun (fderiv_const_smul_field (𝕜 := ℝ)
++        (f := fun y : Space => u (t, s⁻¹ • y)) s) x
++  have h2 :
++      fderiv ℝ (fun y : Space => u (t, s⁻¹ • y)) x =
++        s⁻¹ • fderiv ℝ (fun z : Space => u (t, z)) (s⁻¹ • x) :=
++    fderiv_comp_smul (𝕜 := ℝ) (f := fun z : Space => u (t, z)) (x := x) s⁻¹
++  rw [h1, h2, smul_smul, mul_inv_cancel₀ hs, one_smul]
++
++theorem scaled_divergence {s : ℝ} (hs : s ≠ 0) (u : VelocityField)
++    (t : ℝ) (x : Space) :
++    spatialDivergence (scaledVelocity s u) t x =
++      spatialDivergence u t (s⁻¹ • x) := by
++  simp [spatialDivergence, scaledVelocity_spatialDerivative hs]
++
++theorem scaled_divergence_free {s : ℝ} (hs : s ≠ 0) {u : VelocityField}
++    {t : ℝ} (hdiv : ∀ x : Space, spatialDivergence u t x = 0) (x : Space) :
++    spatialDivergence (scaledVelocity s u) t x = 0 := by
++  rw [scaled_divergence hs, hdiv]
++
++theorem scaledVelocity_temporalDerivative {s : ℝ} (u : VelocityField)
++    (t : ℝ) (x : Space) :
++    temporalDerivative (scaledVelocity s u) t x =
++      s • temporalDerivative u t (s⁻¹ • x) := by
++  unfold temporalDerivative scaledVelocity
++  change (fderiv ℝ (s • fun τ : ℝ => u (τ, s⁻¹ • x)) t) 1 = _
++  rw [congrFun (fderiv_const_smul_field (𝕜 := ℝ)
++    (f := fun τ : ℝ => u (τ, s⁻¹ • x)) s) t]
++  rfl
++
++theorem scaledVelocity_advection {s : ℝ} (hs : s ≠ 0) (u : VelocityField)
++    (t : ℝ) (x : Space) :
++    advection (scaledVelocity s u) t x =
++      s • advection u t (s⁻¹ • x) := by
++  unfold advection
++  rw [scaledVelocity_spatialDerivative hs, scaledVelocity]
++  simp [map_smul]
++
++theorem scaledVelocity_laplacian {s : ℝ} (hs : s ≠ 0) (u : VelocityField)
++    (t : ℝ) (x : Space) :
++    spatialLaplacian (scaledVelocity s u) t x =
++      s⁻¹ • spatialLaplacian u t (s⁻¹ • x) := by
++  unfold spatialLaplacian
++  have hslice (i : Fin 3) :
++      (fun y : Space => spatialDerivative (scaledVelocity s u) t y (coordinateVector i)) =
++        fun y : Space => spatialDerivative u t (s⁻¹ • y) (coordinateVector i) := by
++    funext y
++    rw [scaledVelocity_spatialDerivative hs]
++  simp_rw [hslice]
++  have hfd (i : Fin 3) :
++      fderiv ℝ (fun y : Space =>
++          spatialDerivative u t (s⁻¹ • y) (coordinateVector i)) x =
++        s⁻¹ • fderiv ℝ (fun z : Space =>
++          spatialDerivative u t z (coordinateVector i)) (s⁻¹ • x) :=
++    fderiv_comp_smul (𝕜 := ℝ)
++      (f := fun z : Space => spatialDerivative u t z (coordinateVector i)) (x := x) s⁻¹
++  simp_rw [hfd, smul_apply]
++  exact (Finset.smul_sum (s := Finset.univ) (r := s⁻¹) (f := fun i : Fin 3 =>
++      fderiv ℝ (fun z : Space => spatialDerivative u t z (coordinateVector i))
++        (s⁻¹ • x) (coordinateVector i))).symm
++
++theorem scaledPressure_gradient {s : ℝ} (hs : s ≠ 0) (p : PressureField)
++    (t : ℝ) (x : Space) :
++    pressureGradient (scaledPressure s p) t x =
++      s • pressureGradient p t (s⁻¹ • x) := by
++  unfold pressureGradient scaledPressure
++  have hfd :
++      fderiv ℝ (fun y : Space => s ^ 2 * p (t, s⁻¹ • y)) x =
++        (s ^ 2) • fderiv ℝ (fun y : Space => p (t, s⁻¹ • y)) x := by
++    change fderiv ℝ ((s ^ 2) • fun y : Space => p (t, s⁻¹ • y)) x = _
++    exact congrFun (fderiv_const_smul_field (𝕜 := ℝ)
++      (f := fun y : Space => p (t, s⁻¹ • y)) (s ^ 2)) x
++  have hfd2 :
++      fderiv ℝ (fun y : Space => p (t, s⁻¹ • y)) x =
++        s⁻¹ • fderiv ℝ (fun z : Space => p (t, z)) (s⁻¹ • x) :=
++    fderiv_comp_smul (𝕜 := ℝ) (f := fun z : Space => p (t, z)) (x := x) s⁻¹
++  have hcoef : s ^ 2 * s⁻¹ = s := by field_simp [pow_two, hs]
++  simp_rw [hfd, hfd2, smul_apply, smul_smul, hcoef]
++  simp [Finset.smul_sum, smul_smul]
++
++/-- CORE: residual of the spatially dilated fields at viscosity `s²`. -/
++theorem scaled_navierStokesResidual {s : ℝ} (hs : 0 < s) (u : VelocityField)
++    (p : PressureField) (t : ℝ) (x : Space) :
++    navierStokesResidual (s ^ 2) (scaledVelocity s u) (scaledPressure s p) t x =
++      s • navierStokesResidual 1 u p t (s⁻¹ • x) := by
++  have hs0 : s ≠ 0 := hs.ne'
++  rw [navierStokesResidual, navierStokesResidual,
++    scaledVelocity_temporalDerivative, scaledVelocity_advection hs0,
++    scaledVelocity_laplacian hs0, scaledPressure_gradient hs0]
++  have hlap :
++      (s ^ 2) • (s⁻¹ • spatialLaplacian u t (s⁻¹ • x)) =
++        s • spatialLaplacian u t (s⁻¹ • x) := by
++    rw [smul_smul]
++    field_simp [hs0]
++  rw [hlap]
++  simp only [smul_add, smul_sub, one_smul]
++
++/-- Same identity packaged with `ν` and `s = √ν`. -/
++theorem scaled_navierStokesResidual_of_viscosity {ν : ℝ} (hν : 0 < ν)
++    (u : VelocityField) (p : PressureField) (t : ℝ) (x : Space) :
++    let s := Real.sqrt ν
++    navierStokesResidual ν (scaledVelocity s u) (scaledPressure s p) t x =
++      s • navierStokesResidual 1 u p t (s⁻¹ • x) := by
++  intro s
++  have hs : 0 < s := Real.sqrt_pos.mpr hν
++  have hνs : ν = s ^ 2 := (Real.sq_sqrt hν.le).symm
++  simpa [hνs] using scaled_navierStokesResidual hs u p t x
++
++theorem scaled_speed_unbounded {s : ℝ} (hs : 0 < s) {u : VelocityField}
++    (hu : NavierStokesR3.ProblemStatement.SpeedUnboundedAtOne u) :
++    NavierStokesR3.ProblemStatement.SpeedUnboundedAtOne (scaledVelocity s u) := by
++  intro M hM δ hδ
++  have hs0 : s ≠ 0 := hs.ne'
++  obtain ⟨t, x, ht, hnear, hlarge⟩ := hu (M / s) (div_pos hM hs) δ hδ
++  refine ⟨t, s • x, ht, hnear, ?_⟩
++  have hx : s⁻¹ • (s • x) = x := by
++    simp [smul_smul, inv_mul_cancel₀ hs0]
++  simp only [scaledVelocity, hx, norm_smul, Real.norm_eq_abs, abs_of_pos hs]
++  simpa [mul_comm] using (div_lt_iff₀ hs).mp hlarge
++
++end NavierStokesR3.SpatialViscosityScaling
+diff --git a/NavierStokes/R3ActualCandidate.lean b/NavierStokes/R3ActualCandidate.lean
+index 5a1d79b..1e5b2a5 100644
+--- a/NavierStokes/R3ActualCandidate.lean
++++ b/NavierStokes/R3ActualCandidate.lean
+@@ -14,10 +14,24 @@ noncomputable section
+ namespace NavierStokes.R3CompactCandidate
+ 
+ open ProblemStatement
++open scoped ContDiff
+ 
+ theorem selected_compact_candidate :
+     ∃ u : VelocityField, ∃ p : PressureField, ∃ f : VelocityField, Properties u p f := by
+-  obtain ⟨a, _, ea, eb, ep, forcing, hc, _⟩ := ActualCandidateAssembly.selected_witness
++  obtain ⟨a, _, ea, eb, ep, forcing, hc, _, _⟩ := ActualCandidateAssembly.selected_witness
+   exact ⟨_, _, _, of_localized_fields hc⟩
+ 
++/-- Compact whole-space data with global force smoothness and a definite
++initial time gap (support starts only after time `1/4`). -/
++theorem selected_compact_force_data :
++    ∃ u : VelocityField, ∃ p : PressureField, ∃ f : VelocityField,
++      Properties u p f ∧ ContDiff ℝ ∞ f ∧
++      (∀ t ≤ (1 / 4 : ℝ), ∀ x, f (t, x) = 0) := by
++  obtain ⟨a, _, ea, eb, ep, forcing, hc, hforcing, hzero, _⟩ :=
++    ActualCandidateAssembly.selected_witness
++  refine ⟨_, _, compactForce forcing, of_localized_fields hc,
++    (outerCutoff_smooth.comp contDiff_snd).smul hforcing, ?_⟩
++  intro t ht x
++  simp [compactForce, hzero t ht x]
++
+ end NavierStokes.R3CompactCandidate

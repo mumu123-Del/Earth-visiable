@@ -1,0 +1,63 @@
+\section{Symbolically Exact Forcing}\label{sec:forcing}
+
+With $(\mathbf{u},p)$ fixed by \eqref{eq:vel}, \eqref{eq:swirl}, and
+\eqref{eq:pressure}, the manufactured force is defined by the residual:
+\begin{equation}
+    \mathbf{f} \;=\;
+    \frac{\partial\mathbf{u}}{\partial t}
+    + (\mathbf{u}\cdot\nabla)\mathbf{u}
+    - \nu\,\nabla^{2}\mathbf{u}
+    + \nabla p .
+    \label{eq:fdef}
+\end{equation}
+Every differentiation in \eqref{eq:fdef} is elementary but voluminous: the
+convective term of the swirl alone produces dozens of product terms in
+$(r,z,t)$. We therefore perform the algebra with SymPy and never
+hand-simplify. Two implementation details matter for reproducibility. First,
+the chain rule for time is routed through the remaining-time variable,
+$\mathrm{d}/\mathrm{d}t = -(1/T)\,\mathrm{d}/\mathrm{d}s$, and the scales
+\eqref{eq:scales} are inserted as \emph{exact rational} exponents
+($s^{1/4}$, $s^{1/2}$, $s^{-1/2}$), so the symbolic derivatives carry exact
+arithmetic rather than floating-point substitutes. Second, the simplified
+component expressions are compiled to numerical functions with
+\texttt{lambdify}, producing a direct symbol-to-number pipeline with no
+transcription step in which errors could enter.
+
+The pipeline is validated by five symbolic consistency checks, each asserted
+to machine precision on random probe points: (i)~$\nabla\cdot\mathbf{u}=0$
+from \eqref{eq:vel}; (ii)~$u_{r} = -(1/r)\partial_{z}\psi$;
+(iii)~$u_{z} = (1/r)\partial_{r}\psi$; (iv)~$\partial_{r}p = \uth^{2}/r$
+with the corrected pressure \eqref{eq:pressure}; and (v)~agreement between
+the independently hand-coded closed forms of the velocity and their
+streamfunction-derived symbolic counterparts. The same module exports the
+fully substituted closed forms, e.g.\ for the swirl,
+$\uth = V_{0}\, r\, \ell_{0}^{-1} s^{-3/4}
+\exp(-r^{2}/(2\ell_{0}^{2}\sqrt{s}))\exp(-z^{2}/(2L_{0}^{2}s))$,
+which the report figures and the verification suite consume directly.
+
+How large does the manufactured force become? On a refined probe grid around
+the core, $\|\mathbf{f}\|_{\infty}$ measures $1.24\times 10^{2}$ at $t=0$,
+$5.15\times 10^{2}$ at $t=0.9\,T$, and $5.76\times 10^{3}$ at $t=0.99\,T$;
+a log--log fit over the sampled window yields an apparent exponent between
+$0.7$ and $1.05$, i.e.\ the force grows roughly like $s^{-1}$. It is worth
+spelling out why this is \emph{mild}. The raw convective scale of the flow is
+$u_{\theta}^{2}/r \sim s^{-5/4}$ and the viscous scale is $\nu V/\ell^{2}\sim
+s^{-1}$; the strongest of these, the centripetal term, is cancelled
+\emph{exactly} by the pressure gradient by construction. The force therefore
+only balances transient terms ($\sim s^{-3/2}$ in the amplitudes but with
+cancelling radial parts), the swirl--strain interaction ($\sim s^{-1}$), and
+axial diffusion ($\sim s^{-1}$), leaving a residual force whose growth is
+comparable to that of the velocity field itself. The same hierarchical
+cancellation---engineered pressure and stress structure absorbing the
+strongest quadratic terms so that the forcing remains controlled---is the
+organizing principle of the full OpenAI construction, where it appears as the
+two-component stress representation and its oscillatory correction pulses
+\cite{OpenAI2025}. Our model realizes the mechanism in a single closed-form
+step.
+
+It must be stated plainly: without this force, the fields
+\eqref{eq:vel}--\eqref{eq:pressure} do \emph{not} solve the unforced
+Navier--Stokes equations, and the residual $\|\mathbf{f}\|_{\infty}$ above
+quantifies exactly how far they are from doing so. The claim attached to
+Model~2 is Level-B exactness (exact for the forced problem), never unforced
+exactness.

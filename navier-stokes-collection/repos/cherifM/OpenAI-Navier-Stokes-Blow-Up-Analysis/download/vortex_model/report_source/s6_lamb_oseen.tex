@@ -1,0 +1,35 @@
+\section{Model 1: The Lamb--Oseen Reference Vortex}\label{sec:lo}
+
+Model~2 is deliberately unconventional, so the code package pairs it with
+the most conventional exact vortex available. The Lamb--Oseen vortex
+\cite{Lamb1932, Saffman1992} is the axisymmetric solution of the unforced
+two-dimensional Navier--Stokes equations describing a line vortex whose
+core diffuses under viscosity:
+\begin{equation}
+    \uth(r,t) \;=\; \frac{\Gamma}{2\pi r}
+    \Big(1 - e^{-r^{2}/r_{c}^{2}(t)}\Big),
+    \qquad
+    r_{c}^{2}(t) \;=\; r_{c0}^{2} + 4\nu\,(t-t_{0}),
+    \label{eq:LO}
+\end{equation}
+with axial vorticity $\omega_{z} = (\Gamma/\pi r_{c}^{2})
+\exp(-r^{2}/r_{c}^{2})$ and radial pressure from
+$\partial_{r}p = \uth^{2}/r$, integrated with ambient $p_{\infty}$. The
+core grows without bound while the peak swirl decays; enstrophy
+$\tfrac{1}{2}\int\omega_{z}^{2}\,\mathrm{d}A = \Gamma^{2}/(8\pi r_{c}^{2})$
+decays like $1/t$. In the reference configuration
+($\Gamma=\nu=r_{c0}=t_{0}=1$) the peak swirl $0.0722$ at $t=3$ drops to
+$0.0362$ by $t=6$ as the core spreads from $3.0$ to $4.24$.
+
+The role of Model~1 is threefold. First, it anchors the verification
+programme: being an exact unforced solution, its finite-difference
+Navier--Stokes residual must vanish at second order, which provides an
+independent calibration of the residual operators used for Model~2
+(Check~N4 below). Second, it supplies the physical contrast that makes the
+concentrating model interpretable: viscosity \emph{spreads} a real vortex
+rather than concentrating it, so any concentration mechanism must be paid
+for---here by the manufactured force. Third, it exercises the same
+pipeline (closed forms, quadrature diagnostics, FD residuals) on a
+benchmark whose behaviour is known analytically, so any pipeline defect
+shows up as a discrepancy with textbook predictions rather than as a
+silent error in a novel model.

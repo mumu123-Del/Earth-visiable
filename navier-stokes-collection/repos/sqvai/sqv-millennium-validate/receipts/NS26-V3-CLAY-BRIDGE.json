@@ -1,0 +1,17 @@
+{
+  "schema": "sqv.math.audit.receipt.v1",
+  "gate": "NS26-V3-CLAY-BRIDGE",
+  "status": "PASS",
+  "started_unix": 1789651867,
+  "ended_unix": 1789651870,
+  "elapsed_seconds": 3,
+  "command": "lean specs/clay_bridge/OpenAIToClayBridge.lean",
+  "workdir": "/home/johnharris/workspace/sqv-millennium-validate",
+  "exit_code": 0,
+  "git_sha": "06fd31fd7aef9ea320ae3ae4cee90b0a6f59a35e",
+  "git_dirty": false,
+  "lean_toolchain": "leanprover/lean4:v4.34.0-rc2",
+  "lake_manifest_sha256": "",
+  "stdout_sha256": "5d82d97f9c13b6115942e0f54c1ff5d63936142ff86751a9912b48032438249f",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

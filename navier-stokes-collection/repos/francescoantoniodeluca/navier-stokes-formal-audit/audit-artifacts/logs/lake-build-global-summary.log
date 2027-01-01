@@ -1,0 +1,22 @@
+global build exit: 0
+final log lines:
+✔ [11242/11251] Built Euler.EulerC1Breakdown (4.1s)
+✔ [11243/11251] Built Euler.EulerC1Limsup (3.0s)
+✔ [11244/11251] Built Euler.EulerSingularity (3.1s)
+✔ [11245/11251] Built Euler (2.0s)
+✔ [11246/11251] Built Euler.ComparatorSingularityNorms (6.8s)
+✔ [11247/11251] Built Euler.ComparatorSobolevEvolution (7.9s)
+✔ [11248/11251] Built Euler.ComparatorMaximalFields (5.3s)
+✔ [11249/11251] Built Euler.ComparatorMaximalSolution (5.5s)
+ℹ [11250/11251] Built Euler.Solution (4.9s)
+info: Euler/Solution.lean:73:0: 'Euler.euler_breakdown_R3' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Euler/Solution.lean:75:0: 'Euler.exists_compact_smooth_euler_singularity' depends on axioms: [propext, Classical.choice, Quot.sound]
+Build completed successfully (11251 jobs).
+diagnostic scan:
+26:warning: ComparatorChallenges/NavierStokes.lean:273:8: declaration uses `sorry`
+27:warning: ComparatorChallenges/NavierStokes.lean:280:8: declaration uses `sorry`
+29:warning: ComparatorChallenges/Euler.lean:85:8: declaration uses `sorry`
+30:warning: ComparatorChallenges/Euler.lean:170:8: declaration uses `sorry`
+warning count: 4
+hard-error/failure count: 0
+OpenAI worktree status after build:

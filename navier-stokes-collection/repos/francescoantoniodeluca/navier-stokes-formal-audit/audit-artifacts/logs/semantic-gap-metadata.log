@@ -1,0 +1,25 @@
+OpenAI HEAD: 8937a8f4cbc7abaab5e9e97d1cc7f5d2319d9538
+lean-toolchain: leanprover/lean4:v4.34.0-rc2
+Lean version: Lean (version 4.34.0-rc2, x86_64-unknown-linux-gnu, commit 6a10ac8c22beadecabdbb0919c2b50214762f91d, Release)
+Mathlib rev: Comparator rev:   228 semantic-gap-audit/ClaySpec.lean
+  644 semantic-gap-audit/Gap.lean
+   30 semantic-gap-audit/Adapter.lean
+  902 total
+bab3663c559a10f93e7a0b122622b320bac36c1f6dd5b0261ce59beaebf342ed  semantic-gap-audit/ClaySpec.lean
+e335712abb56b5a6faa8a6a6db6c3386e4eaf69cff222938d3cc6da510dc71f5  semantic-gap-audit/Gap.lean
+844bac66e2f5f9c17adf2974f87abebff7125a4c4a590628aadfcd4bbdc63e58  semantic-gap-audit/Adapter.lean
+Direct imports:
+semantic-gap-audit/Adapter.lean:1:import Gap
+semantic-gap-audit/Adapter.lean:2:import NavierStokes.ComparatorSolution
+semantic-gap-audit/Gap.lean:1:import ClaySpec
+semantic-gap-audit/Gap.lean:2:import NavierStokes.ComparatorDefinitions
+semantic-gap-audit/ClaySpec.lean:1:import Mathlib
+Exit codes: ClaySpec=0 Gap=0 Adapter=0 source-scan=0
+Axioms from Gap:
+'SemanticGap.ComparatorOptionC_to_ClayOptionC' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SemanticGap.ComparatorOptionD_to_ClayOptionD' depends on axioms: [propext, Classical.choice, Quot.sound]
+Axioms from Adapter:
+'SemanticGapAdapter.openAI_to_ClayOptionC' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SemanticGapAdapter.openAI_to_ClayOptionD' depends on axioms: [propext, Classical.choice, Quot.sound]
+Comparator 19e111e2141cf333c7daff0f64c5f24acc91dd2e
+mathlib 85e3a25e006c35636f0e53b0e9296caca2685bc0

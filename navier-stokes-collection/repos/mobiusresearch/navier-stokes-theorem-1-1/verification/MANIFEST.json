@@ -1,0 +1,185 @@
+{
+  "schema": "theorem-1-1-verification-package/1",
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 2799,
+      "sha256": "a025c89a8707659823c161b7837eb6e2ac51b6be844b3aadfb694220e04b979c"
+    },
+    {
+      "path": "REPORT.md",
+      "bytes": 8931,
+      "sha256": "b3caed6be717875deb8c4090a6caadc2ea512b50963a8ac13d76f6af32226d6a"
+    },
+    {
+      "path": "acceptance-rule.json",
+      "bytes": 869,
+      "sha256": "39618a02ebdd1af7f2fbac78c5bc1f73f6bc5bcb11f4a71644be4f838d32d3a3"
+    },
+    {
+      "path": "assessment.json",
+      "bytes": 1106,
+      "sha256": "4f4b58d8f18a2466e193a615c4878afec28e69c7fd7ec834634c6280a528e361"
+    },
+    {
+      "path": "controls/positive.json",
+      "bytes": 294,
+      "sha256": "4d9f15b5f10a58dfa6c749a6c6026f548e3e6f864cb11de632dacbbbc1490992"
+    },
+    {
+      "path": "controls/unproved.json",
+      "bytes": 290,
+      "sha256": "75471d660b80c27cc0d47ccba4b71793eb25f803ae8c52c7566f9c1a36c4ead4"
+    },
+    {
+      "path": "controls/weaker.json",
+      "bytes": 288,
+      "sha256": "6b8a2fbb7bc0f8584da16a083d9d2eefe7f8f9d4c1a22e7e179b3c320b6cdeeb"
+    },
+    {
+      "path": "freeze.json",
+      "bytes": 1288,
+      "sha256": "4da0e95366e8763ca464a1df6b196e9642a6fcb3c00dc82d5d291d196119944e"
+    },
+    {
+      "path": "logs/positive.log",
+      "bytes": 1937,
+      "sha256": "5f75bbf2252a843511aff21e8a5c3c969892e29f81b2f0a148921f3011d30fdc"
+    },
+    {
+      "path": "logs/scaling-relations.log",
+      "bytes": 282,
+      "sha256": "407d52b45289b99f856303c2a0eacee14974268c6b5f6c5be23466a81df313ce"
+    },
+    {
+      "path": "logs/unproved.log",
+      "bytes": 1719,
+      "sha256": "d74f05846b27de02650b84275f48ce4359a6b8b79fb64ca52bec9d2a03463649"
+    },
+    {
+      "path": "logs/weaker.log",
+      "bytes": 1703,
+      "sha256": "b01563ba4716781f1b31d8428b57fd62d4ba0af3c4b49e21ab2b267a9cc2aff0"
+    },
+    {
+      "path": "provenance.json",
+      "bytes": 6515,
+      "sha256": "f1e5444ee452833c36f66716f6ec8ae1646c8388a93531b7de6fa0eedffd38be"
+    },
+    {
+      "path": "redactions.json",
+      "bytes": 1684,
+      "sha256": "b4b9e1cbad1ea5de37e1b10fbdc227baca3ff3d58fdf0c3f912c590e085e604c"
+    },
+    {
+      "path": "scripts/redact_logs.py",
+      "bytes": 1111,
+      "sha256": "e625ee672fd6236636fea9e19afc15178552202a213610445000b453ef8e01cc"
+    },
+    {
+      "path": "scripts/reproduce.sh",
+      "bytes": 748,
+      "sha256": "1ae1a9a1ad68b4a20b28e3ceaa89be8936c5cceabe70634785a8f1da21bb9c62"
+    },
+    {
+      "path": "sources/ComparatorChallenges/Theorem11.lean",
+      "bytes": 311,
+      "sha256": "96091b962a1b5722e6cebe3e0c94ecc4e6e9647c0843a5cb6282ac5d360f9a0d"
+    },
+    {
+      "path": "sources/NavierStokes/Theorem11Unproved.lean",
+      "bytes": 258,
+      "sha256": "677338e084a21cfb0601bd543337013e4864bf50b86bb76d97699de59b880269"
+    },
+    {
+      "path": "sources/NavierStokes/Theorem11Verification.lean",
+      "bytes": 16146,
+      "sha256": "35c7034d3537c58f8f035ceff9e3f5691f72abe5742e19a00eab3181d54ccce5"
+    },
+    {
+      "path": "sources/NavierStokes/Theorem11Weaker.lean",
+      "bytes": 321,
+      "sha256": "e417647d51e58e5896ca08bff65ea8979b7d22c45287b7630108dbae26aaadef"
+    },
+    {
+      "path": "supplementary/ScalingRelation.lean",
+      "bytes": 1296,
+      "sha256": "e9431b73c51115ddb2cad23a139da82d6677e12bd1616dabb29b28aedf3458a8"
+    },
+    {
+      "path": "test_verifier.py",
+      "bytes": 4774,
+      "sha256": "ce842bc19f53614a11e4931caa8416403ef70b2a7d7a84065e109df887dd32fe"
+    },
+    {
+      "path": "upstream/LICENSE",
+      "bytes": 11358,
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "path": "upstream/NavierStokes/ComparatorBridge.lean",
+      "bytes": 12624,
+      "sha256": "cbb7731d5dc36363f0d4c3d1d3aba572302de4dc474d3a329b975d8d646c50ab"
+    },
+    {
+      "path": "upstream/NavierStokes/ComparatorR3Theorem.lean",
+      "bytes": 2000,
+      "sha256": "bcf984eb9f9b70d2f0a3850b146bccef918b36d27831f607b5c1aed14aab92a3"
+    },
+    {
+      "path": "upstream/NavierStokes/ProblemStatement.lean",
+      "bytes": 8107,
+      "sha256": "d2f5cdf24a060acd41011b50492e89058991965e18d2cb797c58d915f95af633"
+    },
+    {
+      "path": "upstream/NavierStokes/R3/CompactEnergy.lean",
+      "bytes": 19508,
+      "sha256": "5f6b0e17cd55b82672d52d04de70a973d74ee483316a5fe993aee7ccdb9ac71e"
+    },
+    {
+      "path": "upstream/NavierStokes/R3/ProblemStatement.lean",
+      "bytes": 10258,
+      "sha256": "8b0a28b3b93fb8dfcf967d0082a5a2829a5e5f079de6662c846417057b0856d7"
+    },
+    {
+      "path": "upstream/NavierStokes/R3/WholeSpaceUniqueness.lean",
+      "bytes": 5893,
+      "sha256": "c5db96b5a524d852cecc34947be821e1ccab983febdb3fd71f398cabf5e46dcf"
+    },
+    {
+      "path": "upstream/NavierStokes/R3ActualCandidate.lean",
+      "bytes": 766,
+      "sha256": "4f4d09f05a6cad9cdeb52b3be2f3e8b365c83db89df5e79bbc5970e82106308b"
+    },
+    {
+      "path": "upstream/NavierStokes/R3CompactCandidate.lean",
+      "bytes": 14087,
+      "sha256": "5831f975030543c5b670ee3b0ed116222848725df7b14892ba4d6592a47ae5f0"
+    },
+    {
+      "path": "upstream/lake-manifest.json",
+      "bytes": 3810,
+      "sha256": "5ec1dc8e009008d0efb9601cd38f6ba54e753fd538b0e5f8c3e6c5ec72ee1e09"
+    },
+    {
+      "path": "upstream/lakefile.toml",
+      "bytes": 662,
+      "sha256": "97b2804da5b9a2cd0aaf44ce42b7c39e9947beff9d2ac01a11e0d3d867af1c09"
+    },
+    {
+      "path": "upstream/lean-toolchain",
+      "bytes": 29,
+      "sha256": "8190e75a201741065fe508b28955dd64dd72d090babe5f70ce6848879d68ae88"
+    },
+    {
+      "path": "verification-plan.json",
+      "bytes": 1025,
+      "sha256": "6c8448049a4564503825d7f9f48e9180f12c2b366ab97d96880eb89442ad766a"
+    },
+    {
+      "path": "verify.py",
+      "bytes": 8377,
+      "sha256": "d21a655435ac2d93433e7ef90f0fb0636d1a4d0f81adfa083771f8970074d2ab"
+    }
+  ]
+}

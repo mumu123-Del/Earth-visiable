@@ -1,0 +1,4 @@
+SQV.ClayBridge.clay_alternative_c_proven : SQV.ClaySpec.ClayAlternativeC
+SQV.ClayBridge.clay_alternative_d_proven : SQV.ClaySpec.ClayAlternativeD
+'SQV.ClayBridge.clay_alternative_c_proven' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SQV.ClayBridge.clay_alternative_d_proven' depends on axioms: [propext, Classical.choice, Quot.sound]

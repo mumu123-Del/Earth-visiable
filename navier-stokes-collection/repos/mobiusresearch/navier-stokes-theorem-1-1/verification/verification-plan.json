@@ -1,0 +1,13 @@
+{
+  "schema": "theorem-clause-verification-plan/v1",
+  "created_at": "2026-09-10T01:08:38.736381+00:00",
+  "source_commit": "8937a8f4cbc7abaab5e9e97d1cc7f5d2319d9538",
+  "paper_sha256": "0e779481c4da40bd28d1e642e1d8ca57447d129610df28dfa5a11e9af8ae228f",
+  "objective": "Map and attempt to prove every clause of Theorem 1.1, including compact positive-time forcing, uniform energy, singularity at time one, and same-force nonexistence for arbitrary positive viscosity.",
+  "acceptance": "A definition is not a proof. Record exact checked declaration types and axioms; report any unproved bridge explicitly. Independent checking requires actual successful checker output on the stronger target.",
+  "controls": [
+    "A theorem with a missing clause cannot satisfy the full target.",
+    "A declaration using sorry or extra axioms cannot count as verified."
+  ],
+  "timing_scope": "Plan recorded after reading paper and upstream proof components, before execution of new proof wrappers; not a blind mathematical prediction."
+}

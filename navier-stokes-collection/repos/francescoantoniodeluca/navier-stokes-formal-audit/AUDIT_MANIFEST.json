@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "audit_type": "independent-formal-verification",
+  "status": "PASS",
+  "licensing": {
+    "original_code": "Apache-2.0",
+    "original_content": "CC-BY-4.0",
+    "citation_file": "CITATION.cff",
+    "third_party_material": "retains-original-license",
+    "upstream_openai_license": "Apache-2.0"
+  },
+  "attribution": {
+    "audit_author": "Francesco Antonio De Luca",
+    "upstream": "OpenAI / openai/NavierStokesAndEuler",
+    "upstream_commit": "8937a8f4cbc7abaab5e9e97d1cc7f5d2319d9538"
+  },
+  "audit_completed_on": "2026-09-11",
+  "upstream": {
+    "repository": "https://github.com/openai/NavierStokesAndEuler",
+    "commit": "8937a8f4cbc7abaab5e9e97d1cc7f5d2319d9538"
+  },
+  "toolchain": {
+    "lean_version": "v4.34.0-rc2",
+    "lean_commit": "6a10ac8c22beadecabdbb0919c2b50214762f91d",
+    "mathlib_commit": "85e3a25e006c35636f0e53b0e9296caca2685bc0",
+    "comparator_commit": "19e111e2141cf333c7daff0f64c5f24acc91dd2e"
+  },
+  "scope": [
+    "repository-build",
+    "proof-closure",
+    "axiom-check",
+    "comparator",
+    "nanoda",
+    "lean-kernel",
+    "independent-clay-specification",
+    "comparator-to-clay-semantic-bridge",
+    "end-to-end-adapter",
+    "adversarial-red-team-review"
+  ],
+  "final_results": {
+    "repository_build": "PASS",
+    "comparator": "PASS",
+    "nanoda": "accepted",
+    "lean_default_kernel": "accepted",
+    "ComparatorOptionC_to_ClayOptionC": "PASS",
+    "ComparatorOptionD_to_ClayOptionD": "PASS",
+    "openAI_to_ClayOptionC": "PASS",
+    "openAI_to_ClayOptionD": "PASS",
+    "adversarial_red_team_review": "PASS"
+  },
+  "sha256": {
+    "semantic-gap-audit/ClaySpec.lean": "bab3663c559a10f93e7a0b122622b320bac36c1f6dd5b0261ce59beaebf342ed",
+    "semantic-gap-audit/Gap.lean": "e335712abb56b5a6faa8a6a6db6c3386e4eaf69cff222938d3cc6da510dc71f5",
+    "semantic-gap-audit/Adapter.lean": "844bac66e2f5f9c17adf2974f87abebff7125a4c4a590628aadfcd4bbdc63e58",
+    "official_fefferman_pdf": "c1b5f27b1a64705cfaf1afceea513db5deedca8a18ca56ab32e7f86445a06d0c"
+  },
+  "official_fefferman_pdf": "https://www.claymath.org/wp-content/uploads/2022/06/navierstokes.pdf",
+  "allowed_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "official_clay_acceptance": false,
+  "openai_endorsement": false
+}
